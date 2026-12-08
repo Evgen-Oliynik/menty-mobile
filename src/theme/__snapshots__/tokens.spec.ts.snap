@@ -1,0 +1,181 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`theme keeps the token values 1`] = `
+{
+  "color": {
+    "action": {
+      "primary": "#C8C3EC",
+      "secondary": "#FFFFFF14",
+    },
+    "bg": {
+      "base": "#0B0B10",
+      "brand": "#C8C3EC",
+      "scrim": "#00000099",
+      "surface": "#15151C",
+      "surfaceRaised": "#1D1D26",
+    },
+    "border": {
+      "avatar": "#FFFFFF52",
+    },
+    "glass": {
+      "fillStrong": "#FFFFFF24",
+    },
+    "gradient": {
+      "haze": "#B4A6FF",
+      "heavy": "#F2574A",
+      "light": "#0CB082",
+      "mixed": "#FF9414",
+    },
+    "icon": {
+      "active": "#C8C3EC",
+      "onBrand": "#1A1830",
+      "primary": "#F3F3F7",
+      "secondary": "#8D8C9A",
+    },
+    "mood": {
+      "good": "#9FE0CB",
+    },
+    "text": {
+      "brand": "#C8C3EC",
+      "onBrand": "#1A1830",
+      "onGlow": "#FFFFFF",
+      "onGlowSecondary": "#FFFFFFC7",
+      "onInverse": "#0B0B10",
+      "primary": "#F3F3F7",
+      "secondary": "#8D8C9A",
+    },
+  },
+  "font": {
+    "data": {
+      "light": "Geist_300Light",
+      "medium": "Geist_500Medium",
+      "regular": "Geist_400Regular",
+      "semibold": "Geist_600SemiBold",
+    },
+    "display": {
+      "bold": "Syne_700Bold",
+      "semibold": "Syne_600SemiBold",
+    },
+    "sans": {
+      "light": "Geist_300Light",
+      "medium": "Geist_500Medium",
+      "regular": "Geist_400Regular",
+      "semibold": "Geist_600SemiBold",
+    },
+  },
+  "layout": {
+    "gutter": 16,
+  },
+  "radius": {
+    "card": 20,
+    "full": 999,
+    "sm": 12,
+  },
+  "space": {
+    "2xs": 4,
+    "md": 16,
+    "sm": 12,
+    "xl": 24,
+    "xs": 8,
+  },
+  "type": {
+    "bodyM": {
+      "fontFamily": "Geist_400Regular",
+      "fontSize": 16,
+      "letterSpacing": 0,
+      "lineHeight": 24,
+    },
+    "bodyMStrong": {
+      "fontFamily": "Geist_500Medium",
+      "fontSize": 16,
+      "letterSpacing": 0,
+      "lineHeight": 24,
+    },
+    "bodyQuote": {
+      "fontFamily": "Geist_400Regular",
+      "fontSize": 19,
+      "letterSpacing": 0,
+      "lineHeight": 26,
+    },
+    "bodyS": {
+      "fontFamily": "Geist_400Regular",
+      "fontSize": 14,
+      "letterSpacing": 0,
+      "lineHeight": 20,
+    },
+    "dataS": {
+      "fontFamily": "Geist_400Regular",
+      "fontSize": 13,
+      "letterSpacing": 0,
+      "lineHeight": 16,
+    },
+    "displayBalance": {
+      "fontFamily": "Syne_700Bold",
+      "fontSize": 72,
+      "letterSpacing": -1.44,
+      "lineHeight": 72,
+    },
+    "displayEstimate": {
+      "fontFamily": "Geist_300Light",
+      "fontSize": 48,
+      "letterSpacing": 0,
+      "lineHeight": 48,
+    },
+    "displayUnit": {
+      "fontFamily": "Syne_700Bold",
+      "fontSize": 28,
+      "letterSpacing": -0.56,
+      "lineHeight": 28,
+    },
+    "headingL": {
+      "fontFamily": "Geist_600SemiBold",
+      "fontSize": 22,
+      "letterSpacing": -0.33,
+      "lineHeight": 28,
+    },
+    "headingM": {
+      "fontFamily": "Geist_600SemiBold",
+      "fontSize": 20,
+      "letterSpacing": -0.2,
+      "lineHeight": 26,
+    },
+    "labelButton": {
+      "fontFamily": "Geist_600SemiBold",
+      "fontSize": 16,
+      "letterSpacing": 0,
+      "lineHeight": 20,
+    },
+    "labelM": {
+      "fontFamily": "Geist_500Medium",
+      "fontSize": 14,
+      "letterSpacing": 0,
+      "lineHeight": 18,
+    },
+    "labelS": {
+      "fontFamily": "Geist_500Medium",
+      "fontSize": 13,
+      "letterSpacing": 0,
+      "lineHeight": 16,
+    },
+    "labelTab": {
+      "fontFamily": "Geist_600SemiBold",
+      "fontSize": 10,
+      "letterSpacing": 0.1,
+      "lineHeight": 12,
+    },
+    "labelXS": {
+      "fontFamily": "Geist_500Medium",
+      "fontSize": 11,
+      "letterSpacing": 0.88,
+      "lineHeight": 14,
+      "textTransform": "uppercase",
+    },
+    "voiceS": {
+      "fontFamily": "Syne_600SemiBold",
+      "fontSize": 19,
+      "letterSpacing": -0.19,
+      "lineHeight": 24,
+    },
+  },
+}
+`;

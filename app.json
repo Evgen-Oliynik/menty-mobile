@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Menty",
+    "slug": "menty",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "menty",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B10",
+    "ios": {
+      "supportsTablet": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0B10"
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

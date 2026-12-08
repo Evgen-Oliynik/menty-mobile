@@ -1,6 +1,67 @@
-import { Screen } from '../../ui/screen';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-// An empty step: the intro's destination until the quiz screens are built.
+import { useOnboardingControllerGet } from '../../api/generated/endpoints';
+import { Q1Step } from '../../onboarding/q1-step';
+import { Q2Step } from '../../onboarding/q2-step';
+import { QuizLayout } from '../../onboarding/quiz-layout';
+import { QUIZ_KEYS } from '../../onboarding/steps';
+import { theme } from '../../theme/tokens';
+import { Button } from '../../ui/button';
+
 export default function QuizStep() {
-  return <Screen>{null}</Screen>;
+  const { key } = useLocalSearchParams<{ key: string }>();
+  const stepKey = QUIZ_KEYS.find((k) => k === key);
+
+  if (!stepKey) return <Redirect href={`/quiz/${QUIZ_KEYS[0]}`} />;
+  if (stepKey === 'q1_drains' || stepKey === 'q2_phone_hours') {
+    return <Prefilled stepKey={stepKey} />;
+  }
+  // Header only until the step is built.
+  return <QuizLayout stepKey={stepKey} />;
 }
+
+/** A step starts from the saved answer, so it waits for the answers. */
+function Prefilled({ stepKey }: { stepKey: 'q1_drains' | 'q2_phone_hours' }) {
+  const { t } = useTranslation();
+  const { data, isError, isFetching, refetch } = useOnboardingControllerGet();
+
+  if (!data) {
+    return (
+      <QuizLayout stepKey={stepKey}>
+        <View style={styles.waiting}>
+          {isError && !isFetching ? (
+            <>
+              <Text accessibilityRole="alert" style={styles.error}>
+                {t('quiz.loadError')}
+              </Text>
+              <Button
+                variant="secondary"
+                label={t('quiz.retry')}
+                onPress={() => void refetch()}
+              />
+            </>
+          ) : (
+            <ActivityIndicator color={theme.color.action.primary} />
+          )}
+        </View>
+      </QuizLayout>
+    );
+  }
+
+  return stepKey === 'q1_drains' ? (
+    <Q1Step answer={data.answers.q1_drains} />
+  ) : (
+    <Q2Step answer={data.answers.q2_phone_hours} />
+  );
+}
+
+const styles = StyleSheet.create({
+  waiting: { flexGrow: 1, justifyContent: 'center', gap: theme.space.md },
+  error: {
+    ...theme.type.bodyS,
+    textAlign: 'center',
+    color: theme.color.text.secondary,
+  },
+});

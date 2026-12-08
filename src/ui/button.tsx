@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { theme } from '../theme/tokens';
 
@@ -7,6 +7,8 @@ type ButtonProps = {
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'link';
   disabled?: boolean;
+  /** Work in progress: a spinner replaces the label and a press does nothing. */
+  busy?: boolean;
 };
 
 export function Button({
@@ -14,16 +16,22 @@ export function Button({
   onPress,
   variant = 'primary',
   disabled = false,
+  busy = false,
 }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: disabled || busy, busy }}
+      disabled={disabled || busy}
       onPress={onPress}
       style={[styles.button, styles[variant], disabled && styles.disabled]}
     >
-      <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
+      {busy ? (
+        <ActivityIndicator color={labelStyles[variant].color} />
+      ) : (
+        <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
+      )}
     </Pressable>
   );
 }

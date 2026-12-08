@@ -51,6 +51,7 @@ Add a dependency with `pnpm exec expo install <name>`, which picks the version t
 ## Layout
 
 - `src/api/`: the API client, the tokens (device keychain only) and the launch bootstrap.
+- `src/onboarding/`: the quiz steps and their rules.
 - `src/app/`: screens and layouts (Expo Router). Every file here is a route, so tests live outside it.
 - `src/ui/`: the shared components (`Screen`, `Button`, `OptionRow`, `Tile`, `QuizHeader`, `PageIndicator`, `Splash`), their icons and the logo.
 - `src/theme/`: `theme` holds every colour, type style, spacing and radius. Components use nothing else.

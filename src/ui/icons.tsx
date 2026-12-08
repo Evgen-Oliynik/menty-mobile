@@ -18,5 +18,7 @@ function strokeIcon(d: string) {
   };
 }
 
+export const MinusIcon = strokeIcon('M5 12h14');
+export const PlusIcon = strokeIcon('M5 12h14M12 5v14');
 export const CheckIcon = strokeIcon('M20 6 9 17l-5-5');
 export const ChevronLeftIcon = strokeIcon('m15 18-6-6 6-6');

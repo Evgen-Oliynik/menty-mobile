@@ -4,7 +4,41 @@
   },
   "quiz": {
     "back": "Back",
-    "progress": "{{step}}/{{total}}"
+    "progress": "{{step}}/{{total}}",
+    "next": "Next",
+    "retry": "Try again",
+    "saveError": "Couldn't save. Try again.",
+    "loadError": "Couldn't connect. Try again.",
+    "q1": {
+      "title": "What drains you most?",
+      "subtitle": "No wrong answers. This just tunes your feed.",
+      "options": {
+        "news": "News",
+        "social": "Social media",
+        "work_chats": "Work chats",
+        "games": "Games",
+        "not_sure": "Not sure"
+      }
+    },
+    "q2": {
+      "title": "How much time on your phone daily?",
+      "subtitle": "A rough guess is fine. You can log real days later.",
+      "line": {
+        "under_2h": "Lighter than most.",
+        "h2_4": "About average.",
+        "h4_6": "A bit above average.",
+        "h6_plus": "More than most. That's okay."
+      },
+      "balance": "Your balance will start at {{balanceStart}} until you log a day.",
+      "hours": "{{hours}}h",
+      "hoursMax": "{{hours}}h+",
+      "slider": "Hours on your phone daily",
+      "guess": "Your guess",
+      "hint": "Drag or tap − / +",
+      "less": "One hour less",
+      "more": "One hour more",
+      "skip": "Not sure? Skip this one"
+    }
   },
   "intro": {
     "skip": "Skip",

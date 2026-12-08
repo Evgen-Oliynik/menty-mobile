@@ -133,6 +133,12 @@ exports[`theme keeps the token values 1`] = `
       "letterSpacing": -0.56,
       "lineHeight": 28,
     },
+    "displayValue": {
+      "fontFamily": "Syne_700Bold",
+      "fontSize": 40,
+      "letterSpacing": -0.8,
+      "lineHeight": 44,
+    },
     "headingL": {
       "fontFamily": "Geist_600SemiBold",
       "fontSize": 22,

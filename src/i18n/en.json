@@ -1,5 +1,9 @@
 {
   "app": {
     "name": "Menty"
+  },
+  "quiz": {
+    "back": "Back",
+    "progress": "{{step}}/{{total}}"
   }
 }

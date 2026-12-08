@@ -38,5 +38,6 @@ Add a dependency with `pnpm exec expo install <name>`, which picks the version t
 ## Layout
 
 - `src/app/`: screens and layouts (Expo Router). Every file here is a route, so tests live outside it.
+- `src/ui/`: the shared components (`Screen`, `Button`, `OptionRow`, `Tile`, `QuizHeader`) and their icons.
 - `src/theme/`: `theme` holds every colour, type style, spacing and radius. Components use nothing else.
 - `src/i18n/`: all copy is in `en.json`. Lint rejects a raw string inside `<Text>` (`lint/no-raw-text.js`).

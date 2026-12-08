@@ -1,19 +1,23 @@
-import { render, screen } from '@testing-library/react-native';
+import { screen } from '@testing-library/react-native';
 import { useFonts } from 'expo-font';
-import * as SplashScreen from 'expo-splash-screen';
 import { renderRouter } from 'expo-router/testing-library';
+import * as SplashScreen from 'expo-splash-screen';
+import { Text } from 'react-native';
 
 import { bootstrapSession } from './api/bootstrap';
 import RootLayout from './app/_layout';
-import Index from './app/index';
 
 jest.mock('./api/bootstrap', () => {
-  const bootstrapSession = jest.fn().mockResolvedValue(true);
+  const bootstrapSession = jest.fn();
   const { useQuery } = jest.requireActual('@tanstack/react-query');
   return {
     bootstrapSession,
     useBootstrap: () =>
-      useQuery({ queryKey: ['bootstrap'], queryFn: bootstrapSession }),
+      useQuery({
+        queryKey: ['bootstrap'],
+        queryFn: bootstrapSession,
+        retry: false,
+      }),
   };
 });
 
@@ -29,34 +33,50 @@ jest.mock('expo-splash-screen', () => ({
 }));
 
 const fontState = jest.mocked(useFonts);
+const bootstrap = jest.mocked(bootstrapSession);
+const Home = () => <Text testID="home" />;
+const open = () => renderRouter({ _layout: RootLayout, index: Home });
 
 describe('root layout', () => {
-  const hide = jest.mocked(SplashScreen.hide);
-
-  beforeEach(() => hide.mockClear());
-
-  it('keeps the splash screen up while the fonts load', async () => {
-    fontState.mockReturnValue([false, null]);
-
-    await render(<RootLayout />);
-
-    expect(screen.toJSON()).toBeNull();
-    expect(hide).not.toHaveBeenCalled();
+  beforeEach(() => {
+    jest.mocked(SplashScreen.hide).mockClear();
+    fontState.mockReturnValue([true, null]);
+    bootstrap.mockReset().mockResolvedValue(true);
   });
 
   it.each([
-    ['have loaded', [true, null]],
-    ['failed to load', [false, new Error('no font')]],
-  ] as const)(
-    'hides the splash screen and renders once the fonts %s',
-    async (_, state) => {
-      fontState.mockReturnValue([...state]);
+    ['the fonts load', () => fontState.mockReturnValue([false, null])],
+    [
+      'the session starts',
+      () => bootstrap.mockReturnValue(new Promise<true>(() => {})),
+    ],
+  ])('shows the splash while %s', async (_, hold) => {
+    hold();
 
-      await renderRouter({ _layout: RootLayout, index: Index });
+    await open();
 
-      expect(await screen.findByText('Menty')).toBeTruthy();
-      expect(hide).toHaveBeenCalled();
-      expect(bootstrapSession).toHaveBeenCalled();
-    },
-  );
+    expect(screen.getByTestId('splash')).toBeTruthy();
+    expect(screen.queryByTestId('home')).toBeNull();
+    expect(SplashScreen.hide).toHaveBeenCalled();
+    expect(bootstrap).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['everything is ready', () => {}],
+    [
+      'the fonts failed to load',
+      () => fontState.mockReturnValue([false, new Error('no font')]),
+    ],
+    [
+      'the session failed to start',
+      () => bootstrap.mockRejectedValue(new Error('offline')),
+    ],
+  ])('opens the app when %s', async (_, arrange) => {
+    arrange();
+
+    await open();
+
+    expect(await screen.findByTestId('home')).toBeTruthy();
+    expect(screen.queryByTestId('splash')).toBeNull();
+  });
 });

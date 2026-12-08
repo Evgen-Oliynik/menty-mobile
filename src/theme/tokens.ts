@@ -74,6 +74,7 @@ export const theme = {
     displayBalance: textStyle(display.bold, 72, 72, -2),
     displayUnit: textStyle(display.bold, 28, 28, -2),
     displayEstimate: textStyle(sans.light, 48, 48),
+    displayTitle: textStyle(display.semibold, 28, 32, -2),
     voiceS: textStyle(display.semibold, 19, 24, -1),
     headingL: textStyle(sans.semibold, 22, 28, -1.5),
     headingM: textStyle(sans.semibold, 20, 26, -1),

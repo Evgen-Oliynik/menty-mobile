@@ -5,5 +5,27 @@
   "quiz": {
     "back": "Back",
     "progress": "{{step}}/{{total}}"
+  },
+  "intro": {
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Start",
+    "page": "Page {{page}} of {{total}}",
+    "error": "Couldn't connect. Try again.",
+    "feed": {
+      "title": "Your mind runs on",
+      "titleBrand": "what you feed it.",
+      "body": "Every scroll, song and story leaves something behind. Menty helps you notice what."
+    },
+    "you": {
+      "title": "We start with you,",
+      "titleBrand": "not your feed.",
+      "body": "We never read your messages or feeds. You tell us how you feel. That's it."
+    },
+    "ends": {
+      "title": "A feed that ends.",
+      "titleBrand": "On purpose.",
+      "body": "A few good things, picked for the time you have. Then you're done."
+    }
   }
 }

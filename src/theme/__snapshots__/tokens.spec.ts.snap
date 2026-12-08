@@ -121,6 +121,12 @@ exports[`theme keeps the token values 1`] = `
       "letterSpacing": 0,
       "lineHeight": 48,
     },
+    "displayTitle": {
+      "fontFamily": "Syne_600SemiBold",
+      "fontSize": 28,
+      "letterSpacing": -0.56,
+      "lineHeight": 32,
+    },
     "displayUnit": {
       "fontFamily": "Syne_700Bold",
       "fontSize": 28,

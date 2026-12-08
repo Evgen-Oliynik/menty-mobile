@@ -3,8 +3,19 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { bootstrapSession } from './api/bootstrap';
 import RootLayout from './app/_layout';
 import Index from './app/index';
+
+jest.mock('./api/bootstrap', () => {
+  const bootstrapSession = jest.fn().mockResolvedValue(true);
+  const { useQuery } = jest.requireActual('@tanstack/react-query');
+  return {
+    bootstrapSession,
+    useBootstrap: () =>
+      useQuery({ queryKey: ['bootstrap'], queryFn: bootstrapSession }),
+  };
+});
 
 jest.mock('expo-font', () => ({
   ...jest.requireActual('expo-font'),
@@ -45,6 +56,7 @@ describe('root layout', () => {
 
       expect(await screen.findByText('Menty')).toBeTruthy();
       expect(hide).toHaveBeenCalled();
+      expect(bootstrapSession).toHaveBeenCalled();
     },
   );
 });

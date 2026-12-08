@@ -13,3 +13,6 @@ expo-env.d.ts
 !.env.example
 
 .DS_Store
+
+# left behind only by an interrupted `api:check`
+src/api/check-*/

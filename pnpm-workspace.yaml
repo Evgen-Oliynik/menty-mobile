@@ -1,6 +1,8 @@
 allowBuilds:
   # Ships prebuilt binaries per platform; its build script only compiles a fallback.
   '@parcel/watcher': false
+  # Orval's bundler. The binary comes from its per-platform package; the script only checks it.
+  esbuild: false
 
 # Auto-installed peers that otherwise resolve one patch ahead of what their dependents pin.
 overrides:

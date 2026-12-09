@@ -43,6 +43,41 @@
       "title": "What brings you back?",
       "subtitle": "Tap what helps. We'll suggest more like it.",
       "notSure": "Not sure"
+    },
+    "seePlan": "See my plan",
+    "q4": {
+      "title": "What do you want most right now?",
+      "subtitle": "Pick one.",
+      "options": {
+        "sleep": "Sleep better",
+        "anxiety": "Less anxiety",
+        "focus": "More focus",
+        "not_sure": "Not sure"
+      }
+    },
+    "q5": {
+      "title": "When is it hardest?",
+      "subtitle": "Pick one.",
+      "options": {
+        "morning": "Morning",
+        "daytime": "Daytime",
+        "evening": "Evening",
+        "late_night": "Late night",
+        "not_sure": "Not sure"
+      }
+    },
+    "q6": {
+      "title": "How much time do you have?",
+      "subtitle": "Your feed ends when it runs out.",
+      "unit": "min",
+      "formatTitle": "How do you like it?",
+      "options": {
+        "read": "Read",
+        "listen": "Listen",
+        "watch": "Watch",
+        "do": "Do",
+        "not_sure": "Not sure"
+      }
     }
   },
   "intro": {

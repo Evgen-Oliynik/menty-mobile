@@ -15,17 +15,35 @@ import type {
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
 import { QuizLayout } from './quiz-layout';
-import { QUIZ_KEYS } from './steps';
+import { QUIZ_KEYS, type QuizKey } from './steps';
 
 /** Saves one step's answer and only then moves to the next step. */
-export function useSaveAnswer<
-  Key extends 'q1_drains' | 'q2_phone_hours' | 'q3_topics',
->(key: Key) {
+export function useSaveAnswer<Key extends SingleKey>(key: Key) {
   const router = useRouter();
+  const { mutate, isPending, isError } = useAnswerMutation();
+
+  const save = (answer: NonNullable<OnboardingAnswers[Key]>) =>
+    mutate(
+      { key, data: { answer } },
+      {
+        onSuccess: () =>
+          router.push(`/quiz/${QUIZ_KEYS[QUIZ_KEYS.indexOf(key) + 1]}`),
+      },
+    );
+
+  return { save, saving: isPending, failed: isError };
+}
+
+/** The answer keys one screen saves by itself (Q6 saves two). */
+type SingleKey =
+  'q1_drains' | 'q2_phone_hours' | 'q3_topics' | 'q4_goal' | 'q5_hardest';
+
+/** The save call, which also keeps the `GET /onboarding` cache current. */
+export function useAnswerMutation() {
   const queryClient = useQueryClient();
   // Set when the hook is created, so it runs even once the step has unmounted
   // (Back mid-save). The per-call callback below only navigates.
-  const { mutate, isPending, isError } = useOnboardingControllerSaveAnswer({
+  return useOnboardingControllerSaveAnswer({
     mutation: {
       onSuccess: async (_data, { key: savedKey, data: { answer } }) => {
         // A step opened again later is prefilled from this cache.
@@ -42,25 +60,16 @@ export function useSaveAnswer<
       },
     },
   });
-
-  const save = (answer: NonNullable<OnboardingAnswers[Key]>) =>
-    mutate(
-      { key, data: { answer } },
-      {
-        onSuccess: () =>
-          router.push(`/quiz/${QUIZ_KEYS[QUIZ_KEYS.indexOf(key) + 1]}`),
-      },
-    );
-
-  return { save, saving: isPending, failed: isError };
 }
 
 type AnswerStepProps = {
-  stepKey: 'q1_drains' | 'q2_phone_hours' | 'q3_topics';
+  stepKey: QuizKey;
   title: string;
   subtitle: string;
   saving: boolean;
   failed: boolean;
+  /** Defaults to "Next". */
+  nextLabel?: string;
   nextDisabled?: boolean;
   onNext: () => void;
   children: ReactNode;
@@ -69,6 +78,7 @@ type AnswerStepProps = {
 export function AnswerStep({
   saving,
   failed,
+  nextLabel,
   nextDisabled,
   onNext,
   children,
@@ -87,7 +97,7 @@ export function AnswerStep({
             </Text>
           )}
           <Button
-            label={t('quiz.next')}
+            label={nextLabel ?? t('quiz.next')}
             busy={saving}
             disabled={nextDisabled}
             onPress={onNext}

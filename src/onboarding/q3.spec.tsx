@@ -195,6 +195,22 @@ describe('quiz Q3', () => {
     expect(isOn('LOFI')).toBe(false);
   });
 
+  it('drops a saved subtopic whose parent is not saved', async () => {
+    answers = { q3_topics: { topicIds: ['jazz', 'podcasts', 'music', 'gym'] } };
+    await open();
+
+    expect(isOn('PODCASTS')).toBe(true);
+    expect(isOn('MUSIC')).toBe(true);
+    expect(isOn('JAZZ')).toBe(true);
+    expect(isOn('SPORT')).toBe(false);
+    expect(maybe('GYM')).toBeNull();
+
+    await press();
+    expect(put).toHaveBeenCalledWith('q3_topics', {
+      topicIds: ['jazz', 'podcasts', 'music'],
+    });
+  });
+
   it('draws an icon in the text colour, and only when the parent has one', async () => {
     await open();
 

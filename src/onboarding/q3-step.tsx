@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -97,17 +97,19 @@ function Bubbles({
   const { width: screenWidth } = useWindowDimensions();
   const width = screenWidth - theme.layout.gutter * 2;
 
-  const known = useMemo(
-    () =>
-      new Set(topics.flatMap((p) => [p.id, ...p.subtopics.map((s) => s.id)])),
-    [topics],
-  );
   // In pick order. Parents and subtopics share the list.
   const [picked, setPicked] = useState<string[]>(() => {
     if (!answer) return [];
-    return 'notSure' in answer
-      ? [NOT_SURE]
-      : answer.topicIds.filter((id) => known.has(id));
+    if ('notSure' in answer) return [NOT_SURE];
+    // Keep only what is visible: a known parent, or a subtopic whose parent is
+    // also saved. Order is kept.
+    const saved = new Set(answer.topicIds);
+    const visible = new Set(
+      topics.flatMap((p) =>
+        saved.has(p.id) ? [p.id, ...p.subtopics.map((s) => s.id)] : [],
+      ),
+    );
+    return answer.topicIds.filter((id) => visible.has(id));
   });
 
   const toggle = (id: string, subtopicIds: string[] = []) =>

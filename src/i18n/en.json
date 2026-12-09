@@ -101,5 +101,49 @@
       "titleBrand": "On purpose.",
       "body": "A few good things, picked for the time you have. Then you're done."
     }
+  },
+  "plan": {
+    "label": "Your plan",
+    "hardestTitle": {
+      "morning": "Mornings are hardest.",
+      "daytime": "Days are hardest.",
+      "evening": "Evenings are hardest.",
+      "late_night": "Late nights are hardest.",
+      "not_sure": "Let's find your rhythm."
+    },
+    "goalTitle": {
+      "sleep": "You want better sleep.",
+      "anxiety": "You want less anxiety.",
+      "focus": "You want more focus.",
+      "not_sure": "Let's see what helps."
+    },
+    "feedValue": "{{minutes}} min",
+    "feedBody": "a day. Then the feed ends.",
+    "feedReason": "You picked <b>{{minutes}} minutes</b>.",
+    "timeBody": "when it arrives, at a slower pace.",
+    "timeReason": {
+      "morning": "You said <b>mornings are hardest</b>.",
+      "daytime": "You said <b>days are hardest</b>.",
+      "evening": "You said <b>evenings are hardest</b>.",
+      "late_night": "You said <b>late nights are hardest</b>.",
+      "not_sure": "A calm default. Change it anytime."
+    },
+    "topicsBoth": "{{a}} and {{b}} first.",
+    "topicsOne": "{{a}} first.",
+    "topicsNone": "A bit of everything first.",
+    "drain": {
+      "news": "news drains",
+      "social": "social media drains",
+      "work_chats": "work chats drain",
+      "games": "games drain"
+    },
+    "reasonBoth": "You said <b>{{drain}} you and {{topic}} helps</b>.",
+    "reasonDrain": "You said <b>{{drain}} you</b>.",
+    "reasonHelp": "You said <b>{{topic}} helps</b>.",
+    "footer": "Change anytime in Settings.",
+    "confirm": "Looks right",
+    "adjust": "Adjust",
+    "loadError": "Couldn't load your plan. Try again.",
+    "retry": "Try again"
   }
 }

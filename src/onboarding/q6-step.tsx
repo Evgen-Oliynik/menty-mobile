@@ -3,7 +3,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useOnboardingControllerComplete } from '../api/generated/endpoints';
+import { useQueryClient } from '@tanstack/react-query';
+
+import {
+  getOnboardingControllerPlanQueryKey,
+  useOnboardingControllerComplete,
+} from '../api/generated/endpoints';
 import type {
   OnboardingAnswers,
   OnboardingAnswersQ6Format,
@@ -42,6 +47,7 @@ export function Q6Step({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const save = useAnswerMutation();
   const complete = useOnboardingControllerComplete();
   const [minutes, setMinutes] = useState<OnboardingAnswersQ6Minutes['minutes']>(
@@ -64,8 +70,10 @@ export function Q6Step({
         key: 'q6_format',
         data: { answer: { format: chosen } },
       });
-      await complete.mutateAsync(undefined);
-      router.push('/plan' as '/intro');
+      const plan = await complete.mutateAsync(undefined);
+      // Adjust reaches the quiz from the plan: show the new plan, not the old.
+      queryClient.setQueryData(getOnboardingControllerPlanQueryKey(), plan);
+      router.dismissTo('/plan' as '/intro');
     } catch (error) {
       const missing = firstMissing(error);
       if (missing) router.push(`/quiz/${missing}`);

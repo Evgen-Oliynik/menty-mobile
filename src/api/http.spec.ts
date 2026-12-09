@@ -100,6 +100,36 @@ describe('http', () => {
     }
   });
 
+  it('aborts a request whose body never arrives, like an offline one', async () => {
+    jest.useFakeTimers();
+    try {
+      await saveTokens(next);
+      fetchMock.mockImplementation(
+        async (_url, init) =>
+          ({
+            ok: true,
+            status: 200,
+            text: () =>
+              new Promise<string>((_, reject) => {
+                init.signal?.addEventListener('abort', () =>
+                  reject(new TypeError('Network request failed')),
+                );
+              }),
+          }) as Response,
+      );
+      const settled =
+        expect(meControllerGet()).rejects.toBeInstanceOf(TypeError);
+
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+      expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(false);
+      await jest.advanceTimersByTimeAsync(1);
+
+      await settled;
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('signs in anonymously, once, when there are no tokens', async () => {
     api({
       '/auth/anonymous': () => reply(201, { ...anonymous, user: {} }),

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react-native';
+import * as SecureStore from 'expo-secure-store';
 import { useFonts } from 'expo-font';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,24 +8,30 @@ import { useEffect } from 'react';
 import { Text } from 'react-native';
 
 import { onSessionReplaced } from './api/http';
-import { bootstrapSession } from './api/bootstrap';
 import RootLayout from './app/_layout';
 
-jest.mock('./api/bootstrap', () => {
-  const bootstrapSession = jest.fn();
-  const { useQuery } = jest.requireActual('@tanstack/react-query');
+jest.mock('./api/http', () => ({
+  ...jest.requireActual('./api/http'),
+  onSessionReplaced: jest.fn(() => () => {}),
+}));
+
+jest.mock('expo-secure-store', () => {
+  const items = new Map<string, string>();
   return {
-    bootstrapSession,
-    useBootstrap: () =>
-      useQuery({
-        queryKey: ['bootstrap'],
-        queryFn: bootstrapSession,
-        retry: false,
-      }),
+    getItemAsync: jest.fn(async (key: string) => items.get(key) ?? null),
+    setItemAsync: jest.fn(async (key: string, value: string) => {
+      items.set(key, value);
+    }),
+    deleteItemAsync: jest.fn(async (key: string) => {
+      items.delete(key);
+    }),
   };
 });
 
-jest.mock('./api/http', () => ({ onSessionReplaced: jest.fn(() => () => {}) }));
+jest.mock('expo-localization', () => ({
+  getCalendars: () => [{ timeZone: 'Europe/Kyiv' }],
+  getLocales: () => [{ languageTag: 'en-US' }],
+}));
 
 jest.mock('expo-font', () => ({
   ...jest.requireActual('expo-font'),
@@ -38,7 +45,34 @@ jest.mock('expo-splash-screen', () => ({
 }));
 
 const fontState = jest.mocked(useFonts);
-const bootstrap = jest.mocked(bootstrapSession);
+const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
+
+const reply = (status: number, body: object) =>
+  ({
+    ok: status < 300,
+    status,
+    text: async () => JSON.stringify(body),
+  }) as Response;
+
+/** A server that answers the launch requests. */
+const serverAnswers = () =>
+  fetchMock.mockImplementation(async (url) =>
+    url.endsWith('/auth/anonymous')
+      ? reply(201, { accessToken: 'a', refreshToken: 'r', user: {} })
+      : reply(200, { id: 'id', timezone: 'Europe/Kyiv' }),
+  );
+
+/** A network that never answers, but fails the request once it is aborted. */
+const networkStalls = () =>
+  fetchMock.mockImplementation(
+    (_url, init) =>
+      new Promise((_, reject) => {
+        init.signal?.addEventListener('abort', () =>
+          reject(new TypeError('Network request failed')),
+        );
+      }),
+  );
+
 const mountedFetch = jest.fn();
 let cache: ReturnType<typeof useQueryClient>;
 const Home = () => {
@@ -52,19 +86,24 @@ const Home = () => {
 const open = () => renderRouter({ _layout: RootLayout, index: Home });
 
 describe('root layout', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.mocked(SplashScreen.hide).mockClear();
     fontState.mockReturnValue([true, null]);
-    bootstrap.mockReset().mockResolvedValue(true);
+    process.env.EXPO_PUBLIC_API_URL = 'http://api.test';
+    globalThis.fetch = fetchMock as typeof fetch;
+    fetchMock.mockReset();
+    serverAnswers();
+    await SecureStore.deleteItemAsync('menty.tokens');
     mountedFetch.mockReset().mockResolvedValue('data');
   });
 
+  // A stalled sign-in is shared by the next request until its own timeout
+  // aborts it: let it, so one test does not leak into the next.
+  afterEach(() => act(() => jest.advanceTimersByTimeAsync(25_000)));
+
   it.each([
     ['the fonts load', () => fontState.mockReturnValue([false, null])],
-    [
-      'the session starts',
-      () => bootstrap.mockReturnValue(new Promise<true>(() => {})),
-    ],
+    ['the session starts', networkStalls],
   ])('shows the splash while %s', async (_, hold) => {
     hold();
 
@@ -73,7 +112,7 @@ describe('root layout', () => {
     expect(screen.getByTestId('splash')).toBeTruthy();
     expect(screen.queryByTestId('home')).toBeNull();
     expect(SplashScreen.hide).toHaveBeenCalled();
-    expect(bootstrap).toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalled();
   });
 
   it.each([
@@ -84,19 +123,21 @@ describe('root layout', () => {
     ],
     [
       'the session failed to start',
-      () => bootstrap.mockRejectedValue(new Error('offline')),
+      () => fetchMock.mockRejectedValue(new TypeError('offline')),
     ],
   ])('opens the app when %s', async (_, arrange) => {
     arrange();
 
     await open();
+    // A failed launch request is tried once more, after a second.
+    await act(() => jest.advanceTimersByTimeAsync(1_000));
 
     expect(await screen.findByTestId('home')).toBeTruthy();
     expect(screen.queryByTestId('splash')).toBeNull();
   });
 
   it('leaves the splash after 15 seconds of a stalled launch', async () => {
-    bootstrap.mockReturnValue(new Promise<true>(() => {}));
+    networkStalls();
     await open();
     expect(screen.getByTestId('splash')).toBeTruthy();
 
@@ -126,6 +167,6 @@ describe('root layout', () => {
     await act(async () => replaced());
 
     await waitFor(() => expect(mountedFetch).toHaveBeenCalledTimes(2));
-    expect(bootstrap).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

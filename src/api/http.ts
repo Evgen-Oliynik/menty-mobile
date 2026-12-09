@@ -26,11 +26,14 @@ export class ApiError extends Error implements ErrorResponse {
 /** A request still unanswered after this long is aborted, like an offline one. */
 export const REQUEST_TIMEOUT_MS = 10_000;
 
+/** A response whose body has been read, all inside the timeout. */
+type Answer = { ok: boolean; status: number; text: string };
+
 const send = async (
   path: string,
   init: RequestInit,
   accessToken?: string,
-): Promise<Response> => {
+): Promise<Answer> => {
   // Expo inlines this only when it is written out in full.
   const baseUrl = process.env.EXPO_PUBLIC_API_URL;
   if (!baseUrl) {
@@ -41,18 +44,21 @@ const send = async (
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(`${baseUrl.replace(/\/+$/, '')}${path}`, {
+    const response = await fetch(`${baseUrl.replace(/\/+$/, '')}${path}`, {
       ...init,
       headers,
       signal: controller.signal,
     });
+    // The timer keeps running until the body has arrived too.
+    const text = await response.text();
+    return { ok: response.ok, status: response.status, text };
   } finally {
     clearTimeout(timer);
   }
 };
 
-const read = async <T>(response: Response): Promise<T> => {
-  const text = await response.text();
+const read = <T>(response: Answer): T => {
+  const { text } = response;
   if (response.ok) return (text ? JSON.parse(text) : undefined) as T;
 
   let body: Partial<ErrorResponse> = {};

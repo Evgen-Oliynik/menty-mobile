@@ -84,7 +84,7 @@ export function Q6Step({
         .getState()
         ?.routes.some((route) => route.name === 'settings');
       if (fromSettings) router.dismissTo('/settings');
-      else router.dismissTo('/plan' as '/intro');
+      else router.dismissTo('/plan');
     } catch (error) {
       const missing = firstMissing(error);
       if (missing) router.push(`/quiz/${missing}`);

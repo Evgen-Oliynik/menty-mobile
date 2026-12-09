@@ -80,7 +80,7 @@ async function open() {
     { intro: () => <Text>intro</Text>, 'quiz/[key]': QuizStep },
     { initialUrl: '/intro', wrapper: Providers },
   );
-  await act(() => router.push('/quiz/q3_topics' as '/intro'));
+  await act(() => router.push('/quiz/q3_topics'));
   // Saved answers first, then the catalog.
   await settle();
   await settle();

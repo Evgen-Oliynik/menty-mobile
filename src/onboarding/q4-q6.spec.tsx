@@ -54,7 +54,7 @@ async function open(key: string) {
     },
     { initialUrl: '/intro', wrapper: Providers },
   );
-  await act(() => router.push(`/quiz/${key}` as '/intro'));
+  await act(() => router.push(`/quiz/${key}`));
   await settle();
 }
 

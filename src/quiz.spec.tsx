@@ -46,7 +46,7 @@ async function open(key: string) {
     { intro: () => <Text>{key}</Text>, 'quiz/[key]': QuizStep },
     { initialUrl: '/intro', wrapper: Providers },
   );
-  await act(() => router.push(`/quiz/${key}` as '/intro'));
+  await act(() => router.push(`/quiz/${key}`));
   await settle();
 }
 
@@ -280,7 +280,7 @@ describe('quiz Back', () => {
 
     saved();
     await settle();
-    await act(() => router.push('/quiz/q2_phone_hours' as '/intro'));
+    await act(() => router.push('/quiz/q2_phone_hours'));
     await settle();
 
     expect(screen.getByTestId('q2-value')).toHaveTextContent('4h');

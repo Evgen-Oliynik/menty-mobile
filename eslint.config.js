@@ -16,6 +16,7 @@ module.exports = defineConfig([
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/**/*.spec.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': noRawText },
+    plugins: { local: { rules: { 'no-raw-text': noRawText } } },
+    rules: { 'local/no-raw-text': 'error' },
   },
 ]);

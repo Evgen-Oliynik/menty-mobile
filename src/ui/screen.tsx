@@ -1,12 +1,19 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { theme } from '../theme/tokens';
 
-export function Screen({ children }: { children: ReactNode }) {
+/** `edges` defaults to all four; a tab screen leaves the bottom to the tab bar. */
+export function Screen({
+  children,
+  edges,
+}: {
+  children: ReactNode;
+  edges?: readonly Edge[];
+}) {
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={edges} style={styles.safeArea}>
       <View style={styles.content}>{children}</View>
     </SafeAreaView>
   );

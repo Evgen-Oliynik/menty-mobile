@@ -6,7 +6,6 @@ import { I18nextProvider } from 'react-i18next';
 import { Dimensions, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { http } from './api/http';
-import Index from './app/index';
 import Intro from './app/intro';
 import { i18n } from './i18n';
 import { theme } from './theme/tokens';
@@ -29,8 +28,8 @@ const Providers = ({ children }: { children: ReactNode }) => (
 
 const open = () =>
   renderRouter(
-    { index: Index, intro: Intro, 'quiz/[key]': () => <Text testID="quiz" /> },
-    { wrapper: Providers },
+    { intro: Intro, 'quiz/[key]': () => <Text testID="quiz" /> },
+    { initialUrl: '/intro', wrapper: Providers },
   );
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -51,7 +50,7 @@ describe('intro', () => {
 
   afterEach(() => client.clear());
 
-  it('is where the app opens, with the second title lines in brand colour', async () => {
+  it('shows the second title lines in brand colour', async () => {
     await open();
 
     expect(screen).toHavePathname('/intro');

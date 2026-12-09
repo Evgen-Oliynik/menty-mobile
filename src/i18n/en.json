@@ -145,5 +145,31 @@
     "adjust": "Adjust",
     "loadError": "Couldn't load your plan. Try again.",
     "retry": "Try again"
+  },
+  "tabs": {
+    "feed": "Feed",
+    "calm": "Calm",
+    "pulse": "Pulse",
+    "talk": "Talk"
+  },
+  "locked": {
+    "title": "Create an account to unlock {{name}}.",
+    "button": "Coming soon"
+  },
+  "feed": {
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "arrivesIn": "In {{hours}} h {{minutes}} min",
+    "arrives": "Your feed arrives at {{time}}.",
+    "nothing": "Until then, there's nothing to scroll here. That's the point.",
+    "loadError": "Couldn't load your feed. Try again.",
+    "retry": "Try again"
+  },
+  "gate": {
+    "loadError": "Couldn't connect. Try again.",
+    "retry": "Try again"
+  },
+  "settings": {
+    "title": "Settings"
   }
 }

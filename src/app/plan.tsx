@@ -97,7 +97,11 @@ export default function Plan() {
         <Button
           label={t('plan.confirm')}
           disabled={!copy}
-          onPress={() => router.replace('/feed' as '/intro')}
+          onPress={() => {
+            // The quiz must not be reachable by going back from the tabs.
+            router.dismissAll();
+            router.replace('/feed');
+          }}
         />
         <Button
           variant="link"

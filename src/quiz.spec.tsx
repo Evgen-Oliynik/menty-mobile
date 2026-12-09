@@ -21,6 +21,7 @@ let put: jest.Mock<Promise<void>, [string, unknown]>;
 
 const serve = () =>
   request.mockImplementation(async (url, options) => {
+    if (url === '/topics') return [];
     if (options?.method !== 'PUT') {
       return { answers, completed: false, nextKey: 'q1_drains' };
     }

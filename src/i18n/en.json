@@ -38,6 +38,11 @@
       "less": "One hour less",
       "more": "One hour more",
       "skip": "Not sure? Skip this one"
+    },
+    "q3": {
+      "title": "What brings you back?",
+      "subtitle": "Tap what helps. We'll suggest more like it.",
+      "notSure": "Not sure"
     }
   },
   "intro": {

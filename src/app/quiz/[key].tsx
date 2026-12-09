@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useOnboardingControllerGet } from '../../api/generated/endpoints';
 import { Q1Step } from '../../onboarding/q1-step';
 import { Q2Step } from '../../onboarding/q2-step';
+import { Q3Step } from '../../onboarding/q3-step';
 import { QuizLayout } from '../../onboarding/quiz-layout';
 import { QUIZ_KEYS } from '../../onboarding/steps';
 import { theme } from '../../theme/tokens';
@@ -15,7 +16,11 @@ export default function QuizStep() {
   const stepKey = QUIZ_KEYS.find((k) => k === key);
 
   if (!stepKey) return <Redirect href={`/quiz/${QUIZ_KEYS[0]}`} />;
-  if (stepKey === 'q1_drains' || stepKey === 'q2_phone_hours') {
+  if (
+    stepKey === 'q1_drains' ||
+    stepKey === 'q2_phone_hours' ||
+    stepKey === 'q3_topics'
+  ) {
     return <Prefilled stepKey={stepKey} />;
   }
   // Header only until the step is built.
@@ -23,7 +28,11 @@ export default function QuizStep() {
 }
 
 /** A step starts from the saved answer, so it waits for the answers. */
-function Prefilled({ stepKey }: { stepKey: 'q1_drains' | 'q2_phone_hours' }) {
+function Prefilled({
+  stepKey,
+}: {
+  stepKey: 'q1_drains' | 'q2_phone_hours' | 'q3_topics';
+}) {
   const { t } = useTranslation();
   const { data, isError, isFetching, refetch } = useOnboardingControllerGet();
 
@@ -50,11 +59,11 @@ function Prefilled({ stepKey }: { stepKey: 'q1_drains' | 'q2_phone_hours' }) {
     );
   }
 
-  return stepKey === 'q1_drains' ? (
-    <Q1Step answer={data.answers.q1_drains} />
-  ) : (
-    <Q2Step answer={data.answers.q2_phone_hours} />
-  );
+  if (stepKey === 'q1_drains')
+    return <Q1Step answer={data.answers.q1_drains} />;
+  if (stepKey === 'q3_topics')
+    return <Q3Step answer={data.answers.q3_topics} />;
+  return <Q2Step answer={data.answers.q2_phone_hours} />;
 }
 
 const styles = StyleSheet.create({

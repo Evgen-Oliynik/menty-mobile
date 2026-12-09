@@ -18,9 +18,9 @@ import { QuizLayout } from './quiz-layout';
 import { QUIZ_KEYS } from './steps';
 
 /** Saves one step's answer and only then moves to the next step. */
-export function useSaveAnswer<Key extends 'q1_drains' | 'q2_phone_hours'>(
-  key: Key,
-) {
+export function useSaveAnswer<
+  Key extends 'q1_drains' | 'q2_phone_hours' | 'q3_topics',
+>(key: Key) {
   const router = useRouter();
   const queryClient = useQueryClient();
   // Set when the hook is created, so it runs even once the step has unmounted
@@ -56,7 +56,7 @@ export function useSaveAnswer<Key extends 'q1_drains' | 'q2_phone_hours'>(
 }
 
 type AnswerStepProps = {
-  stepKey: 'q1_drains' | 'q2_phone_hours';
+  stepKey: 'q1_drains' | 'q2_phone_hours' | 'q3_topics';
   title: string;
   subtitle: string;
   saving: boolean;

@@ -13,6 +13,9 @@ import { fonts } from '../theme/fonts';
 import { theme } from '../theme/tokens';
 import { Splash } from '../ui/splash';
 
+/** The splash gives way after this long, whatever the launch is waiting on. */
+const SPLASH_MAX_MS = 15_000;
+
 void SplashScreen.preventAutoHideAsync();
 
 const navigationTheme = {
@@ -33,7 +36,13 @@ function App() {
   const { isFetched: sessionSettled } = useBootstrap();
   // A font that fails to load must not leave the app on the splash screen:
   // it starts with the system font instead.
-  const ready = (loaded || error !== null) && sessionSettled;
+  const [timedOut, setTimedOut] = useState(false);
+  const ready = ((loaded || error !== null) && sessionSettled) || timedOut;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setTimedOut(true), SPLASH_MAX_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // The native splash screen is only a colour: hand over to ours at once.
   useEffect(() => {

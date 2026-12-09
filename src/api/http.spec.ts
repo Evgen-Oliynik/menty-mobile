@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 
 import { meControllerGet } from './generated/endpoints';
-import { ApiError, onSessionReplaced } from './http';
+import { ApiError, onSessionReplaced, REQUEST_TIMEOUT_MS } from './http';
 import { loadTokens, saveTokens } from './token-store';
 
 jest.mock('expo-secure-store', () => {
@@ -75,6 +75,29 @@ describe('http', () => {
 
     await expect(meControllerGet()).resolves.toEqual({ id: 'access-2' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('aborts a request that never answers, like an offline one', async () => {
+    jest.useFakeTimers();
+    try {
+      await saveTokens(next);
+      fetchMock.mockImplementation(
+        (_url, init) =>
+          new Promise((_, reject) => {
+            init.signal?.addEventListener('abort', () =>
+              reject(new TypeError('Network request failed')),
+            );
+          }),
+      );
+      const result = meControllerGet();
+      const settled = expect(result).rejects.toBeInstanceOf(TypeError);
+
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+
+      await settled;
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('signs in anonymously, once, when there are no tokens', async () => {

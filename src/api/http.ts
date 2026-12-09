@@ -23,7 +23,10 @@ export class ApiError extends Error implements ErrorResponse {
   }
 }
 
-const send = (
+/** A request still unanswered after this long is aborted, like an offline one. */
+export const REQUEST_TIMEOUT_MS = 10_000;
+
+const send = async (
   path: string,
   init: RequestInit,
   accessToken?: string,
@@ -35,7 +38,17 @@ const send = (
   }
   const headers = new Headers(init.headers);
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  return fetch(`${baseUrl.replace(/\/+$/, '')}${path}`, { ...init, headers });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(`${baseUrl.replace(/\/+$/, '')}${path}`, {
+      ...init,
+      headers,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 const read = async <T>(response: Response): Promise<T> => {

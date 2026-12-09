@@ -27,4 +27,6 @@ export const useBootstrap = () =>
     queryFn: bootstrapSession,
     staleTime: Infinity,
     gcTime: Infinity,
+    // The default is three retries: too long to keep the splash up.
+    retry: 1,
   });

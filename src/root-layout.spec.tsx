@@ -92,6 +92,17 @@ describe('root layout', () => {
     expect(screen.queryByTestId('splash')).toBeNull();
   });
 
+  it('leaves the splash after 15 seconds of a stalled launch', async () => {
+    bootstrap.mockReturnValue(new Promise<true>(() => {}));
+    await open();
+    expect(screen.getByTestId('splash')).toBeTruthy();
+
+    await act(() => jest.advanceTimersByTimeAsync(15_000));
+
+    expect(await screen.findByTestId('home')).toBeTruthy();
+    expect(screen.queryByTestId('splash')).toBeNull();
+  });
+
   it('clears the query cache when the session is replaced', async () => {
     await open();
     await screen.findByTestId('home');

@@ -1,9 +1,12 @@
-import { screen } from '@testing-library/react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { act, screen } from '@testing-library/react-native';
 import { useFonts } from 'expo-font';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { Text } from 'react-native';
 
+import { onSessionReplaced } from './api/http';
 import { bootstrapSession } from './api/bootstrap';
 import RootLayout from './app/_layout';
 
@@ -21,6 +24,8 @@ jest.mock('./api/bootstrap', () => {
   };
 });
 
+jest.mock('./api/http', () => ({ onSessionReplaced: jest.fn(() => () => {}) }));
+
 jest.mock('expo-font', () => ({
   ...jest.requireActual('expo-font'),
   useFonts: jest.fn(),
@@ -34,7 +39,14 @@ jest.mock('expo-splash-screen', () => ({
 
 const fontState = jest.mocked(useFonts);
 const bootstrap = jest.mocked(bootstrapSession);
-const Home = () => <Text testID="home" />;
+let cache: ReturnType<typeof useQueryClient>;
+const Home = () => {
+  const client = useQueryClient();
+  useEffect(() => {
+    cache = client;
+  }, [client]);
+  return <Text testID="home" />;
+};
 const open = () => renderRouter({ _layout: RootLayout, index: Home });
 
 describe('root layout', () => {
@@ -78,5 +90,16 @@ describe('root layout', () => {
 
     expect(await screen.findByTestId('home')).toBeTruthy();
     expect(screen.queryByTestId('splash')).toBeNull();
+  });
+
+  it('clears the query cache when the session is replaced', async () => {
+    await open();
+    await screen.findByTestId('home');
+    cache.setQueryData(['me'], { id: 'old-user' });
+    const replaced = jest.mocked(onSessionReplaced).mock.lastCall![0];
+
+    await act(async () => replaced());
+
+    expect(cache.getQueryData(['me'])).toBeUndefined();
   });
 });

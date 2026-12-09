@@ -71,6 +71,20 @@ const signInAnonymously = async (): Promise<TokenPair> => {
   return session;
 };
 
+const replacedListeners = new Set<() => void>();
+
+/**
+ * Calls `listener` when the server ended the session and a new anonymous
+ * one took its place: whatever was cached belongs to another user. A normal
+ * refresh does not call it. Returns the way to unsubscribe.
+ */
+export const onSessionReplaced = (listener: () => void): (() => void) => {
+  replacedListeners.add(listener);
+  return () => {
+    replacedListeners.delete(listener);
+  };
+};
+
 // One sign-in or refresh at a time, shared by every request that needs it:
 // two refreshes with one token read as theft and revoke the session.
 let pending: Promise<TokenPair> | null = null;
@@ -106,7 +120,9 @@ const renewSession = (rejected: TokenPair): Promise<TokenPair> =>
       // Anything else (offline, 429, 500) keeps the tokens for a later try.
       if (!sessionIsOver) throw error;
       await clearTokens();
-      return signInAnonymously();
+      const session = await signInAnonymously();
+      replacedListeners.forEach((listener) => listener());
+      return session;
     }
   });
 

@@ -1,7 +1,8 @@
+import { QueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 
 import { meControllerGet } from './generated/endpoints';
-import { ApiError } from './http';
+import { ApiError, onSessionReplaced } from './http';
 import { loadTokens, saveTokens } from './token-store';
 
 jest.mock('expo-secure-store', () => {
@@ -197,5 +198,56 @@ describe('http', () => {
     await expect(meControllerGet()).rejects.toThrow('Network request failed');
     await expect(loadTokens()).resolves.toEqual(old);
     expect(calls('/auth/anonymous')).toHaveLength(0);
+  });
+});
+
+describe('session replacement', () => {
+  const cacheMe = () => {
+    const client = new QueryClient();
+    client.setQueryData(['me'], { id: 'old-user' });
+    const stop = onSessionReplaced(() => client.clear());
+    return { client, stop };
+  };
+
+  it('tells subscribers, so cached /me data can go', async () => {
+    await saveTokens(old);
+    api({
+      '/me': me,
+      '/auth/refresh': () => failure(401, 'refresh_token_reused'),
+      '/auth/anonymous': () => reply(201, { ...anonymous, user: {} }),
+    });
+    const { client, stop } = cacheMe();
+
+    await meControllerGet();
+    stop();
+
+    expect(client.getQueryData(['me'])).toBeUndefined();
+  });
+
+  it('keeps cached data after a normal refresh', async () => {
+    await saveTokens(old);
+    api({ '/me': me, '/auth/refresh': () => reply(200, next) });
+    const { client, stop } = cacheMe();
+
+    await meControllerGet();
+    stop();
+
+    expect(client.getQueryData(['me'])).toEqual({ id: 'old-user' });
+  });
+
+  it('stays quiet when signing in again fails', async () => {
+    await saveTokens(old);
+    api({
+      '/me': me,
+      '/auth/refresh': () => failure(401, 'refresh_token_reused'),
+      '/auth/anonymous': () => failure(429, 'too_many_requests'),
+    });
+    const listener = jest.fn();
+    const stop = onSessionReplaced(listener);
+
+    await expect(meControllerGet()).rejects.toThrow(ApiError);
+    stop();
+
+    expect(listener).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
+import { onSessionReplaced } from '../api/http';
 import { useBootstrap } from '../api/bootstrap';
 import { i18n } from '../i18n';
 import { fonts } from '../theme/fonts';
@@ -53,6 +54,9 @@ function App() {
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
+
+  // A replaced session is a new user: nothing cached may carry over.
+  useEffect(() => onSessionReplaced(() => queryClient.clear()), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

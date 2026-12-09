@@ -1,5 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { act, screen } from '@testing-library/react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { act, screen, waitFor } from '@testing-library/react-native';
 import { useFonts } from 'expo-font';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
@@ -39,12 +39,14 @@ jest.mock('expo-splash-screen', () => ({
 
 const fontState = jest.mocked(useFonts);
 const bootstrap = jest.mocked(bootstrapSession);
+const mountedFetch = jest.fn();
 let cache: ReturnType<typeof useQueryClient>;
 const Home = () => {
   const client = useQueryClient();
   useEffect(() => {
     cache = client;
   }, [client]);
+  useQuery({ queryKey: ['mounted'], queryFn: mountedFetch, retry: false });
   return <Text testID="home" />;
 };
 const open = () => renderRouter({ _layout: RootLayout, index: Home });
@@ -54,6 +56,7 @@ describe('root layout', () => {
     jest.mocked(SplashScreen.hide).mockClear();
     fontState.mockReturnValue([true, null]);
     bootstrap.mockReset().mockResolvedValue(true);
+    mountedFetch.mockReset().mockResolvedValue('data');
   });
 
   it.each([
@@ -112,5 +115,17 @@ describe('root layout', () => {
     await act(async () => replaced());
 
     expect(cache.getQueryData(['me'])).toBeUndefined();
+  });
+
+  it('fetches the mounted queries again when the session is replaced', async () => {
+    await open();
+    await screen.findByTestId('home');
+    await waitFor(() => expect(mountedFetch).toHaveBeenCalledTimes(1));
+    const replaced = jest.mocked(onSessionReplaced).mock.lastCall![0];
+
+    await act(async () => replaced());
+
+    await waitFor(() => expect(mountedFetch).toHaveBeenCalledTimes(2));
+    expect(bootstrap).toHaveBeenCalledTimes(2);
   });
 });

@@ -64,8 +64,12 @@ function App() {
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
 
-  // A replaced session is a new user: nothing cached may carry over.
-  useEffect(() => onSessionReplaced(() => queryClient.clear()), [queryClient]);
+  // A replaced session is a new user: nothing cached may carry over, and the
+  // mounted queries (the launch bootstrap included) fetch again at once.
+  useEffect(
+    () => onSessionReplaced(() => void queryClient.resetQueries()),
+    [queryClient],
+  );
 
   return (
     <QueryClientProvider client={queryClient}>

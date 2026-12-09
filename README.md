@@ -46,7 +46,7 @@ The app runs in [Expo Go](https://expo.dev/go) while it has no custom native cod
 
 A request returns the response body and throws `ApiError` (the API's error body). `src/api/http.ts` adds the token, signs in anonymously when there is none, and refreshes on a `401`.
 
-Add a dependency with `pnpm exec expo install <name>`, which picks the version that matches the SDK.
+Add a dependency with `pnpm exec expo install <name>`. It pins only the packages the Expo SDK knows; for any other it takes the newest release, so check the version it wrote (it once picked a TypeScript the SDK does not support).
 
 ## Layout
 

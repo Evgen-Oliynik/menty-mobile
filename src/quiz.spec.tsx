@@ -267,4 +267,21 @@ describe('quiz Back', () => {
 
     expect(screen.getByTestId('q2-value')).toHaveTextContent('4h');
   });
+
+  it('keeps the answer saved after Back mid-save', async () => {
+    let saved = () => {};
+    put.mockReturnValue(new Promise<void>((resolve) => (saved = resolve)));
+    await open('q2_phone_hours');
+    await press('One hour more');
+    await press('Next');
+    await press('Back');
+    expect(screen).toHavePathname('/quiz/q1_drains');
+
+    saved();
+    await settle();
+    await act(() => router.push('/quiz/q2_phone_hours' as '/intro'));
+    await settle();
+
+    expect(screen.getByTestId('q2-value')).toHaveTextContent('4h');
+  });
 });

@@ -23,26 +23,32 @@ export function useSaveAnswer<Key extends 'q1_drains' | 'q2_phone_hours'>(
 ) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { mutate, isPending, isError } = useOnboardingControllerSaveAnswer();
+  // Set when the hook is created, so it runs even once the step has unmounted
+  // (Back mid-save). The per-call callback below only navigates.
+  const { mutate, isPending, isError } = useOnboardingControllerSaveAnswer({
+    mutation: {
+      onSuccess: async (_data, { key: savedKey, data: { answer } }) => {
+        // A step opened again later is prefilled from this cache.
+        const queryKey = getOnboardingControllerGetQueryKey();
+        await queryClient.cancelQueries({ queryKey });
+        queryClient.setQueryData<OnboardingResponse>(
+          queryKey,
+          (data) =>
+            data && {
+              ...data,
+              answers: { ...data.answers, [savedKey]: answer },
+            },
+        );
+      },
+    },
+  });
 
   const save = (answer: NonNullable<OnboardingAnswers[Key]>) =>
     mutate(
       { key, data: { answer } },
       {
-        onSuccess: async () => {
-          // A step opened again later is prefilled from this cache.
-          const queryKey = getOnboardingControllerGetQueryKey();
-          await queryClient.cancelQueries({ queryKey });
-          queryClient.setQueryData<OnboardingResponse>(
-            queryKey,
-            (data) =>
-              data && {
-                ...data,
-                answers: { ...data.answers, [key]: answer },
-              },
-          );
-          router.push(`/quiz/${QUIZ_KEYS[QUIZ_KEYS.indexOf(key) + 1]}`);
-        },
+        onSuccess: () =>
+          router.push(`/quiz/${QUIZ_KEYS[QUIZ_KEYS.indexOf(key) + 1]}`),
       },
     );
 

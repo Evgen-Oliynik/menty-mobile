@@ -170,6 +170,32 @@
     "retry": "Try again"
   },
   "settings": {
-    "title": "Settings"
+    "title": "Settings",
+    "back": "Back",
+    "feedSection": "Feed",
+    "feedLength": "Feed length",
+    "minutes": "{{count}} min",
+    "readyAt": "Ready at",
+    "yourAnswers": "Your answers",
+    "timeDone": "Done",
+    "summary": "{{hardest}} · {{format}}",
+    "explanation": "One feed a day, ready at {{time}}, about {{minutes}} minutes long. Your answers from the start decide what goes in: when it's hardest and what you like to read, watch or hear.",
+    "saveError": "Couldn't save. Your change was undone.",
+    "loadError": "Couldn't load your settings. Try again.",
+    "retry": "Try again",
+    "hardest": {
+      "morning": "Mornings",
+      "daytime": "Days",
+      "evening": "Evenings",
+      "late_night": "Late nights",
+      "not_sure": "Not sure"
+    },
+    "format": {
+      "read": "Read",
+      "listen": "Listen",
+      "watch": "Watch",
+      "do": "Do",
+      "not_sure": "Not sure"
+    }
   }
 }

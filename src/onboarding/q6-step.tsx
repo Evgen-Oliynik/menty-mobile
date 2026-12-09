@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import {
   getOnboardingControllerPlanQueryKey,
+  getSettingsControllerGetQueryKey,
   useOnboardingControllerComplete,
 } from '../api/generated/endpoints';
 import type {
@@ -47,6 +48,7 @@ export function Q6Step({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const navigation = useNavigation();
   const queryClient = useQueryClient();
   const save = useAnswerMutation();
   const complete = useOnboardingControllerComplete();
@@ -73,7 +75,16 @@ export function Q6Step({
       const plan = await complete.mutateAsync(undefined);
       // Adjust reaches the quiz from the plan: show the new plan, not the old.
       queryClient.setQueryData(getOnboardingControllerPlanQueryKey(), plan);
-      router.dismissTo('/plan' as '/intro');
+      // The answers summary in Settings is stale now.
+      await queryClient.invalidateQueries({
+        queryKey: getSettingsControllerGetQueryKey(),
+      });
+      // Opened from Settings, the quiz returns there, not to the plan.
+      const fromSettings = navigation
+        .getState()
+        ?.routes.some((route) => route.name === 'settings');
+      if (fromSettings) router.dismissTo('/settings');
+      else router.dismissTo('/plan' as '/intro');
     } catch (error) {
       const missing = firstMissing(error);
       if (missing) router.push(`/quiz/${missing}`);

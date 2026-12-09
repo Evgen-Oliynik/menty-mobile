@@ -43,3 +43,7 @@ export const ClockIcon = strokeIcon(
   'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
 );
 export const LockIcon = strokeIcon('M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5Z');
+export const ChevronRightIcon = strokeIcon('m9 18 6-6-6-6');
+export const HeadphonesIcon = strokeIcon(
+  'M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3',
+);

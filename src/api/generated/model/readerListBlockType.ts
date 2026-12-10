@@ -5,4 +5,4 @@
  * OpenAPI spec version: 1.0
  */
 
-export type FeedTodayResponseStatus = 'waiting';
+export type ReaderListBlockType = 'list';

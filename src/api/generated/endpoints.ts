@@ -23,14 +23,19 @@ import type {
 import type {
   AnonymousSignInRequest,
   AuthResponse,
+  ContentResponse,
   ErrorResponse,
-  FeedTodayResponse,
+  FeedBuildingResponse,
+  FeedCard,
+  FeedReadyResponse,
+  FeedWaitingResponse,
   HealthResponse,
   MeResponse,
   OnboardingControllerSaveAnswerBody,
   OnboardingResponse,
   PlanResponse,
   RefreshRequest,
+  SeenRequest,
   SettingsResponse,
   TokenPair,
   TopicResponse,
@@ -285,17 +290,186 @@ export const useAuthControllerRefresh = <
   );
 };
 
+export const getContentControllerGetUrl = (contentItemId: string) => {
+  return `/content/${contentItemId}`;
+};
+
+export const contentControllerGet = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<ContentResponse> => {
+  return http<ContentResponse>(getContentControllerGetUrl(contentItemId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getContentControllerGetQueryKey = (contentItemId: string) => {
+  return [`/content/${contentItemId}`] as const;
+};
+
+export const getContentControllerGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof contentControllerGet>>,
+  TError = ErrorResponse,
+>(
+  contentItemId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof contentControllerGet>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getContentControllerGetQueryKey(contentItemId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof contentControllerGet>>
+  > = ({ signal }) =>
+    contentControllerGet(contentItemId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: contentItemId !== null && contentItemId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof contentControllerGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ContentControllerGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof contentControllerGet>>
+>;
+export type ContentControllerGetQueryError = ErrorResponse;
+
+export function useContentControllerGet<
+  TData = Awaited<ReturnType<typeof contentControllerGet>>,
+  TError = ErrorResponse,
+>(
+  contentItemId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof contentControllerGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof contentControllerGet>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useContentControllerGet<
+  TData = Awaited<ReturnType<typeof contentControllerGet>>,
+  TError = ErrorResponse,
+>(
+  contentItemId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof contentControllerGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof contentControllerGet>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useContentControllerGet<
+  TData = Awaited<ReturnType<typeof contentControllerGet>>,
+  TError = ErrorResponse,
+>(
+  contentItemId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof contentControllerGet>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useContentControllerGet<
+  TData = Awaited<ReturnType<typeof contentControllerGet>>,
+  TError = ErrorResponse,
+>(
+  contentItemId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof contentControllerGet>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getContentControllerGetQueryOptions(
+    contentItemId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getFeedControllerTodayUrl = () => {
   return `/feed/today`;
 };
 
 export const feedControllerToday = async (
   options?: Parameters<typeof http>[1],
-): Promise<FeedTodayResponse> => {
-  return http<FeedTodayResponse>(getFeedControllerTodayUrl(), {
-    ...options,
-    method: 'GET',
-  });
+): Promise<FeedWaitingResponse | FeedBuildingResponse | FeedReadyResponse> => {
+  return http<FeedWaitingResponse | FeedBuildingResponse | FeedReadyResponse>(
+    getFeedControllerTodayUrl(),
+    {
+      ...options,
+      method: 'GET',
+    },
+  );
 };
 
 export const getFeedControllerTodayQueryKey = () => {
@@ -432,6 +606,719 @@ export function useFeedControllerToday<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getFeedControllerUnmarkDoneUrl = (contentItemId: string) => {
+  return `/feed/today/items/${contentItemId}/done`;
+};
+
+export const feedControllerUnmarkDone = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<FeedCard> => {
+  return http<FeedCard>(getFeedControllerUnmarkDoneUrl(contentItemId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getFeedControllerUnmarkDoneMutationKey = () =>
+  ['feedControllerUnmarkDone'] as const;
+
+export const getFeedControllerUnmarkDoneMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerUnmarkDone>>,
+    TError,
+    FeedControllerUnmarkDoneMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerUnmarkDone>>,
+  TError,
+  FeedControllerUnmarkDoneMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerUnmarkDoneMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerUnmarkDone>>,
+    FeedControllerUnmarkDoneMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return feedControllerUnmarkDone(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerUnmarkDoneMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerUnmarkDone>>
+>;
+
+export type FeedControllerUnmarkDoneMutationError = ErrorResponse;
+export type FeedControllerUnmarkDoneMutationVariables = {
+  contentItemId: string;
+};
+
+export const useFeedControllerUnmarkDone = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerUnmarkDone>>,
+      TError,
+      FeedControllerUnmarkDoneMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerUnmarkDone>>,
+  TError,
+  FeedControllerUnmarkDoneMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerUnmarkDoneMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getFeedControllerMarkDoneUrl = (contentItemId: string) => {
+  return `/feed/today/items/${contentItemId}/done`;
+};
+
+export const feedControllerMarkDone = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<FeedCard> => {
+  return http<FeedCard>(getFeedControllerMarkDoneUrl(contentItemId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getFeedControllerMarkDoneMutationKey = () =>
+  ['feedControllerMarkDone'] as const;
+
+export const getFeedControllerMarkDoneMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerMarkDone>>,
+    TError,
+    FeedControllerMarkDoneMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerMarkDone>>,
+  TError,
+  FeedControllerMarkDoneMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerMarkDoneMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerMarkDone>>,
+    FeedControllerMarkDoneMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return feedControllerMarkDone(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerMarkDoneMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerMarkDone>>
+>;
+
+export type FeedControllerMarkDoneMutationError = ErrorResponse;
+export type FeedControllerMarkDoneMutationVariables = { contentItemId: string };
+
+export const useFeedControllerMarkDone = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerMarkDone>>,
+      TError,
+      FeedControllerMarkDoneMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerMarkDone>>,
+  TError,
+  FeedControllerMarkDoneMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerMarkDoneMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getFeedControllerUnhideUrl = (contentItemId: string) => {
+  return `/feed/today/items/${contentItemId}/hidden`;
+};
+
+export const feedControllerUnhide = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<FeedCard> => {
+  return http<FeedCard>(getFeedControllerUnhideUrl(contentItemId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getFeedControllerUnhideMutationKey = () =>
+  ['feedControllerUnhide'] as const;
+
+export const getFeedControllerUnhideMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerUnhide>>,
+    TError,
+    FeedControllerUnhideMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerUnhide>>,
+  TError,
+  FeedControllerUnhideMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerUnhideMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerUnhide>>,
+    FeedControllerUnhideMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return feedControllerUnhide(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerUnhideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerUnhide>>
+>;
+
+export type FeedControllerUnhideMutationError = ErrorResponse;
+export type FeedControllerUnhideMutationVariables = { contentItemId: string };
+
+export const useFeedControllerUnhide = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerUnhide>>,
+      TError,
+      FeedControllerUnhideMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerUnhide>>,
+  TError,
+  FeedControllerUnhideMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerUnhideMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getFeedControllerHideUrl = (contentItemId: string) => {
+  return `/feed/today/items/${contentItemId}/hidden`;
+};
+
+export const feedControllerHide = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<FeedCard> => {
+  return http<FeedCard>(getFeedControllerHideUrl(contentItemId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getFeedControllerHideMutationKey = () =>
+  ['feedControllerHide'] as const;
+
+export const getFeedControllerHideMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerHide>>,
+    TError,
+    FeedControllerHideMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerHide>>,
+  TError,
+  FeedControllerHideMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerHideMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerHide>>,
+    FeedControllerHideMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return feedControllerHide(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerHideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerHide>>
+>;
+
+export type FeedControllerHideMutationError = ErrorResponse;
+export type FeedControllerHideMutationVariables = { contentItemId: string };
+
+export const useFeedControllerHide = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerHide>>,
+      TError,
+      FeedControllerHideMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerHide>>,
+  TError,
+  FeedControllerHideMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerHideMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getFeedControllerOpenOriginalUrl = (contentItemId: string) => {
+  return `/feed/today/items/${contentItemId}/open-original`;
+};
+
+export const feedControllerOpenOriginal = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getFeedControllerOpenOriginalUrl(contentItemId), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getFeedControllerOpenOriginalMutationKey = () =>
+  ['feedControllerOpenOriginal'] as const;
+
+export const getFeedControllerOpenOriginalMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerOpenOriginal>>,
+    TError,
+    FeedControllerOpenOriginalMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerOpenOriginal>>,
+  TError,
+  FeedControllerOpenOriginalMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerOpenOriginalMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerOpenOriginal>>,
+    FeedControllerOpenOriginalMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return feedControllerOpenOriginal(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerOpenOriginalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerOpenOriginal>>
+>;
+
+export type FeedControllerOpenOriginalMutationError = ErrorResponse;
+export type FeedControllerOpenOriginalMutationVariables = {
+  contentItemId: string;
+};
+
+export const useFeedControllerOpenOriginal = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerOpenOriginal>>,
+      TError,
+      FeedControllerOpenOriginalMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerOpenOriginal>>,
+  TError,
+  FeedControllerOpenOriginalMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerOpenOriginalMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getFeedControllerUnsaveUrl = (contentItemId: string) => {
+  return `/feed/today/items/${contentItemId}/saved`;
+};
+
+export const feedControllerUnsave = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<FeedCard> => {
+  return http<FeedCard>(getFeedControllerUnsaveUrl(contentItemId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getFeedControllerUnsaveMutationKey = () =>
+  ['feedControllerUnsave'] as const;
+
+export const getFeedControllerUnsaveMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerUnsave>>,
+    TError,
+    FeedControllerUnsaveMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerUnsave>>,
+  TError,
+  FeedControllerUnsaveMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerUnsaveMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerUnsave>>,
+    FeedControllerUnsaveMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return feedControllerUnsave(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerUnsaveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerUnsave>>
+>;
+
+export type FeedControllerUnsaveMutationError = ErrorResponse;
+export type FeedControllerUnsaveMutationVariables = { contentItemId: string };
+
+export const useFeedControllerUnsave = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerUnsave>>,
+      TError,
+      FeedControllerUnsaveMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerUnsave>>,
+  TError,
+  FeedControllerUnsaveMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerUnsaveMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getFeedControllerSaveUrl = (contentItemId: string) => {
+  return `/feed/today/items/${contentItemId}/saved`;
+};
+
+export const feedControllerSave = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<FeedCard> => {
+  return http<FeedCard>(getFeedControllerSaveUrl(contentItemId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getFeedControllerSaveMutationKey = () =>
+  ['feedControllerSave'] as const;
+
+export const getFeedControllerSaveMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerSave>>,
+    TError,
+    FeedControllerSaveMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerSave>>,
+  TError,
+  FeedControllerSaveMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerSaveMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerSave>>,
+    FeedControllerSaveMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return feedControllerSave(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerSaveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerSave>>
+>;
+
+export type FeedControllerSaveMutationError = ErrorResponse;
+export type FeedControllerSaveMutationVariables = { contentItemId: string };
+
+export const useFeedControllerSave = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerSave>>,
+      TError,
+      FeedControllerSaveMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerSave>>,
+  TError,
+  FeedControllerSaveMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerSaveMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getFeedControllerSeenUrl = () => {
+  return `/feed/today/seen`;
+};
+
+export const feedControllerSeen = async (
+  seenRequest: SeenRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getFeedControllerSeenUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(seenRequest),
+  });
+};
+
+export const getFeedControllerSeenMutationKey = () =>
+  ['feedControllerSeen'] as const;
+
+export const getFeedControllerSeenMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof feedControllerSeen>>,
+    TError,
+    FeedControllerSeenMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof feedControllerSeen>>,
+  TError,
+  FeedControllerSeenMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFeedControllerSeenMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof feedControllerSeen>>,
+    FeedControllerSeenMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return feedControllerSeen(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FeedControllerSeenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof feedControllerSeen>>
+>;
+export type FeedControllerSeenMutationBody = SeenRequest;
+export type FeedControllerSeenMutationError = ErrorResponse;
+export type FeedControllerSeenMutationVariables = { data: SeenRequest };
+
+export const useFeedControllerSeen = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof feedControllerSeen>>,
+      TError,
+      FeedControllerSeenMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof feedControllerSeen>>,
+  TError,
+  FeedControllerSeenMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFeedControllerSeenMutationOptions(options),
+    queryClient,
+  );
+};
 
 export const getHealthControllerCheckUrl = () => {
   return `/health`;

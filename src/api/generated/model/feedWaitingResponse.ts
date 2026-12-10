@@ -4,14 +4,14 @@
  * Menty API
  * OpenAPI spec version: 1.0
  */
-import type { FeedTodayResponseStatus } from './feedTodayResponseStatus';
+import type { FeedWaitingResponseStatus } from './feedWaitingResponseStatus';
 
-export interface FeedTodayResponse {
-  /** The next time the clock reads `deliveryTime` */
+export interface FeedWaitingResponse {
+  /** When today's feed is due */
   deliversAt: string;
   /** `HH:MM` in the user's time zone */
   deliveryTime: string;
   /** Today in the user's time zone */
   localDate: string;
-  status: FeedTodayResponseStatus;
+  status: FeedWaitingResponseStatus;
 }

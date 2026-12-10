@@ -163,7 +163,26 @@
     "arrives": "Your feed arrives at {{time}}.",
     "nothing": "Until then, there's nothing to scroll here. That's the point.",
     "loadError": "Couldn't load your feed. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "title": "Today's feed",
+    "filter": {
+      "all": "All",
+      "read": "Read",
+      "watch": "Watch",
+      "listen": "Listen"
+    },
+    "empty": {
+      "read": "Nothing to read today.",
+      "watch": "Nothing to watch today.",
+      "listen": "Nothing to listen today."
+    },
+    "minutes": "{{count}} min",
+    "whyThis": "Why this",
+    "done": "Done",
+    "save": "Save",
+    "notForMe": "Not for me",
+    "more": "More",
+    "play": "Play"
   },
   "gate": {
     "loadError": "Couldn't connect. Try again.",

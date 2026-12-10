@@ -16,13 +16,11 @@
     "api:generate": "orval",
     "api:check": "node scripts/api-check.js"
   },
-  "jest": {
-    "preset": "jest-expo"
-  },
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo-google-fonts/syne": "^0.4.2",
     "@react-native-community/datetimepicker": "9.2.1",
+    "@shopify/flash-list": "~2.3.3",
     "@tanstack/react-query": "^5.108.6",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
@@ -34,6 +32,7 @@
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-web-browser": "~58.1.0",
     "i18next": "^27.2.11",
     "react": "19.3.0",
     "react-i18next": "^18.0.3",

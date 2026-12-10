@@ -5,9 +5,11 @@
  * OpenAPI spec version: 1.0
  */
 import type { UpdateSettingsRequestFeedMinutes } from './updateSettingsRequestFeedMinutes';
+import type { UpdateSettingsRequestReaderTextScale } from './updateSettingsRequestReaderTextScale';
 
 export interface UpdateSettingsRequest {
   /** `HH:MM` in the user's time zone, in steps of 5 minutes */
   deliveryTime?: string;
   feedMinutes?: UpdateSettingsRequestFeedMinutes;
+  readerTextScale?: UpdateSettingsRequestReaderTextScale;
 }

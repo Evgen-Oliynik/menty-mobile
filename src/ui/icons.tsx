@@ -47,3 +47,15 @@ export const ChevronRightIcon = strokeIcon('m9 18 6-6-6-6');
 export const HeadphonesIcon = strokeIcon(
   'M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3',
 );
+export const MoreIcon = strokeIcon('M5 12h.01M12 12h.01M19 12h.01');
+export const ArrowUpRightIcon = strokeIcon('M7 7h10v10M7 17 17 7');
+export const BookmarkIcon = strokeIcon(
+  'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z',
+);
+export const EyeOffIcon = strokeIcon(
+  'M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10 10 0 0 1 12 5c7 0 10 7 10 7a13 13 0 0 1-1.67 2.68M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61M2 2l20 20',
+);
+export const BookIcon = strokeIcon(
+  'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3Z',
+);
+export const PlayIcon = strokeIcon('M7 4v16l13-8Z');

@@ -6,6 +6,7 @@
  */
 import type { AnswersSummary } from './answersSummary';
 import type { SettingsResponseFeedMinutes } from './settingsResponseFeedMinutes';
+import type { SettingsResponseReaderTextScale } from './settingsResponseReaderTextScale';
 
 export interface SettingsResponse {
   /** The quiz answers as stored */
@@ -14,4 +15,6 @@ export interface SettingsResponse {
   deliveryTime: string;
   /** The daily length of the feed */
   feedMinutes: SettingsResponseFeedMinutes;
+  /** The Reader's text size */
+  readerTextScale: SettingsResponseReaderTextScale;
 }

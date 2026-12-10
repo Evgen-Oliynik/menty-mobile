@@ -15,6 +15,7 @@ import {
   useFeedControllerToday,
 } from '../../api/generated/endpoints';
 import { ApiError } from '../../api/http';
+import { FeedList } from '../../feed/feed-list';
 import { Avatar } from '../../shell/avatar';
 import { timeUntil, useMinuteClock } from '../../shell/countdown';
 import { formatFeedDate } from '../../shell/feed-date';
@@ -47,45 +48,60 @@ export default function FeedTab() {
   }, [sentBack, queryClient, router]);
 
   // The moment it arrives, the feed is asked again.
+  const waiting = data?.status === 'waiting' ? data : undefined;
   const arrived =
-    data !== undefined && new Date(data.deliversAt).getTime() <= now;
+    waiting !== undefined && new Date(waiting.deliversAt).getTime() <= now;
   useEffect(() => {
     if (arrived) void refetch();
   }, [arrived, refetch]);
 
-  const { hours, minutes } = data
-    ? timeUntil(data.deliversAt, now)
+  const { hours, minutes } = waiting
+    ? timeUntil(waiting.deliversAt, now)
     : { hours: 0, minutes: 0 };
   const date = formatFeedDate(
-    data?.localDate ?? new Date(now).toISOString().slice(0, 10),
+    data && data.status !== 'building'
+      ? data.localDate
+      : new Date(now).toISOString().slice(0, 10),
   );
+
+  const header = (
+    <View style={styles.header}>
+      <Text style={styles.date}>{date}</Text>
+      <View style={styles.actions}>
+        {/* No action yet. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('feed.notifications')}
+          hitSlop={theme.space.xs}
+        >
+          <BellIcon color={theme.color.icon.primary} size={22} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('feed.settings')}
+          hitSlop={theme.space.xs}
+          onPress={() => router.push('/settings')}
+        >
+          <Avatar />
+        </Pressable>
+      </View>
+    </View>
+  );
+
+  if (data?.status === 'ready') {
+    return (
+      <Screen edges={['top']}>
+        <FeedList header={header} items={data.items} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.date}>{date}</Text>
-        <View style={styles.actions}>
-          {/* No action yet. */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('feed.notifications')}
-            hitSlop={theme.space.xs}
-          >
-            <BellIcon color={theme.color.icon.primary} size={22} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('feed.settings')}
-            hitSlop={theme.space.xs}
-            onPress={() => router.push('/settings')}
-          >
-            <Avatar />
-          </Pressable>
-        </View>
-      </View>
+      {header}
 
       <View style={styles.card}>
-        {data ? (
+        {waiting ? (
           <>
             <View style={styles.pill}>
               <ClockIcon color={theme.color.icon.primary} size={14} />
@@ -94,7 +110,7 @@ export default function FeedTab() {
               </Text>
             </View>
             <Text accessibilityRole="header" style={styles.title}>
-              {t('feed.arrives', { time: data.deliveryTime })}
+              {t('feed.arrives', { time: waiting.deliveryTime })}
             </Text>
             <Text style={styles.body}>{t('feed.nothing')}</Text>
           </>

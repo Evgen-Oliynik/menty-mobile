@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { theme } from '../theme/tokens';
@@ -9,6 +10,8 @@ type ButtonProps = {
   disabled?: boolean;
   /** Work in progress: a spinner replaces the label and a press does nothing. */
   busy?: boolean;
+  /** Drawn before the label. */
+  icon?: ReactNode;
 };
 
 export function Button({
@@ -17,6 +20,7 @@ export function Button({
   variant = 'primary',
   disabled = false,
   busy = false,
+  icon,
 }: ButtonProps) {
   return (
     <Pressable
@@ -30,7 +34,10 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={labelStyles[variant].color} />
       ) : (
-        <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
+        <>
+          {icon}
+          <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
+        </>
       )}
     </Pressable>
   );
@@ -39,6 +46,8 @@ export function Button({
 const styles = StyleSheet.create({
   button: {
     alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: theme.space.xs,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 52,

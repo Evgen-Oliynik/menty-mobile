@@ -1,5 +1,4 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
 
 import {
   feedControllerHide,
@@ -57,9 +56,13 @@ export const patchCard = (
 
 type Callbacks = {
   /** Just before a card leaves the list or comes back to it. */
-  onListChange: () => void;
-  onError: () => void;
+  onListChange?: () => void;
+  onError: (error: Error) => void;
 };
+
+// Each card with requests under way, as the server last had it. One map for the
+// Feed and the Reader, which act on the same cards.
+const confirmedCards = new WeakMap<QueryClient, Map<string, FeedCard>>();
 
 /**
  * Done, Save and Not for me. The cached feed changes at once; a card's
@@ -68,8 +71,9 @@ type Callbacks = {
  */
 export function useCardActions({ onListChange, onError }: Callbacks) {
   const client = useQueryClient();
-  // Each card with requests under way, as the server last had it.
-  const confirmed = useRef(new Map<string, FeedCard>());
+  let cards = confirmedCards.get(client);
+  if (!cards) confirmedCards.set(client, (cards = new Map()));
+  const confirmed = cards;
 
   return (card: FeedCard, flag: CardFlag, on: boolean) => {
     const id = card.contentItemId;
@@ -83,21 +87,21 @@ export function useCardActions({ onListChange, onError }: Callbacks) {
         // A refetch under way would bring the old card back.
         await client.cancelQueries({ queryKey });
         const current = findCard(client, id);
-        if (current && !confirmed.current.has(id)) {
-          confirmed.current.set(id, current);
+        if (current && !confirmed.has(id)) {
+          confirmed.set(id, current);
         }
-        if (flag === 'hidden') onListChange();
+        if (flag === 'hidden') onListChange?.();
         patchCard(client, id, expected(card, flag, on));
       },
       onSuccess: (server: FeedCard) => {
-        confirmed.current.set(id, server);
+        confirmed.set(id, server);
       },
       onError,
       onSettled: () => {
         // This one still counts: more means a later request has its say.
         if (client.isMutating({ mutationKey, exact: true }) > 1) return;
-        const last = confirmed.current.get(id);
-        confirmed.current.delete(id);
+        const last = confirmed.get(id);
+        confirmed.delete(id);
         if (last) patchCard(client, id, last);
       },
     });

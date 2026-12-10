@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Image,
@@ -15,9 +15,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   feedControllerOpenOriginal,
   useContentControllerGet,
+  useFeedControllerToday,
   useSettingsControllerGet,
 } from '../api/generated/endpoints';
 import type { ContentResponse } from '../api/generated/model';
+import { ApiError } from '../api/http';
+import { useCardActions } from '../feed/card-actions';
+import { useSeenQueue } from '../feed/seen-queue';
 import { useSaveSettings } from '../shell/use-save-settings';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
@@ -25,6 +29,8 @@ import { ArrowUpRightIcon } from '../ui/icons';
 import { Snackbar } from '../ui/snackbar';
 import { SourceChip } from '../ui/source-chip';
 import { Fade } from './fade';
+import { minutes } from './minutes';
+import { ReaderEnd } from './reader-end';
 import { ReaderBlocks } from './reader-blocks';
 import { HEADER_HEIGHT, ReaderHeader } from './reader-header';
 import { TextSizeSheet } from './text-size-sheet';
@@ -43,6 +49,27 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
   const scale = settings.data?.readerTextScale ?? 1;
   const [sizing, setSizing] = useState(false);
   const [snackDismissed, setSnackDismissed] = useState(false);
+
+  // The Feed's card for this item, if it is in today's feed.
+  const today = useFeedControllerToday({ query: { staleTime: Infinity } });
+  const card =
+    today.data?.status === 'ready'
+      ? today.data.items.find((item) => item.contentItemId === contentItemId)
+      : undefined;
+  // The server said it is not in today's feed, whatever the cache holds.
+  const [gone, setGone] = useState(false);
+  // Counts the failures, to give each message its own time.
+  const [failure, setFailure] = useState(0);
+  const act = useCardActions({
+    onError: (error) => {
+      if (error instanceof ApiError && error.statusCode === 404) setGone(true);
+      else setFailure((count) => count + 1);
+    },
+  });
+  const seen = useSeenQueue();
+  useEffect(() => {
+    if (card) seen([card]);
+  }, [card, seen]);
 
   const [offset, setOffset] = useState(0);
   const [viewport, setViewport] = useState(0);
@@ -109,7 +136,6 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
           onLayout={({ nativeEvent }) =>
             setArticleHeight(nativeEvent.layout.height)
           }
-          style={{ paddingBottom: insets.bottom + FOOTER_SPACE }}
         >
           {data.imageUrl ? (
             <View>
@@ -146,6 +172,18 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
             )}
           </View>
         </View>
+        <ReaderEnd
+          fullText={data.fullText}
+          lengthSec={data.lengthSec}
+          source={data.source.name}
+          done={card?.state === 'done'}
+          onToggleDone={
+            card && !gone
+              ? () => act(card, 'done', card.state !== 'done')
+              : undefined
+          }
+          onOpenOriginal={openOriginal}
+        />
       </ScrollView>
 
       <Fade to="top" style={[styles.topFade, { height: headerTop }]} />
@@ -159,19 +197,29 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
           onTextSize: settings.data ? () => setSizing(true) : undefined,
         }}
       />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('reader.openOriginal')}
-        onPress={openOriginal}
-        style={[styles.original, { bottom: insets.bottom + theme.space.xs }]}
-      >
-        <ArrowUpRightIcon color={theme.color.icon.primary} size={20} />
-      </Pressable>
+      {/* At the end it would cover the end section, which has its own way. */}
+      {progress < 1 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('reader.openOriginal')}
+          onPress={openOriginal}
+          style={[styles.original, { bottom: insets.bottom + theme.space.xs }]}
+        >
+          <ArrowUpRightIcon color={theme.color.icon.primary} size={20} />
+        </Pressable>
+      )}
 
       {failed && !snackDismissed && (
         <Snackbar
           message={t('settings.saveError')}
           onDismiss={() => setSnackDismissed(true)}
+        />
+      )}
+      {failure > 0 && (
+        <Snackbar
+          key={failure}
+          message={t('feed.actionError')}
+          onDismiss={() => setFailure(0)}
         />
       )}
       {sizing && (
@@ -212,9 +260,7 @@ function Byline({
         {author && <Text style={styles.author}>{author.name}</Text>}
         {lengthSec ? (
           <Text style={styles.length}>
-            {t('reader.minutesRead', {
-              count: Math.max(1, Math.round(lengthSec / 60)),
-            })}
+            {t('reader.minutesRead', { count: minutes(lengthSec) })}
           </Text>
         ) : null}
       </View>
@@ -240,9 +286,6 @@ function Skeleton() {
     </View>
   );
 }
-
-/** Room under the last line for the floating ↗ button. */
-const FOOTER_SPACE = 80;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.color.bg.base },

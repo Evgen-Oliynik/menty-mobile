@@ -223,6 +223,14 @@
     "loading": "Loading the article",
     "loadError": "Couldn't load this article. Check your connection and try again.",
     "retry": "Retry",
+    "end": {
+      "title": "That's the whole piece.",
+      "minutes_one": "{{count}} minute, well spent.",
+      "minutes_other": "{{count}} minutes, well spent.",
+      "noLength": "Well spent.",
+      "markDone": "Mark as done",
+      "openOriginal": "Open original on {{source}}"
+    },
     "bullet": "•",
     "number": "{{number}}.",
     "textSize": {

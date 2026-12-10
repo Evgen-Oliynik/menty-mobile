@@ -70,6 +70,7 @@ async function fakeServer(path: string, init: RequestInit = {}) {
     }
     return { readerTextScale: textScale };
   }
+  if (path === '/feed/today') return { status: 'empty' };
   return undefined;
 }
 

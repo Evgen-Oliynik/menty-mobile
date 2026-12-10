@@ -1,5 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef } from 'react';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { feedControllerSeen } from '../api/generated/endpoints';
@@ -10,24 +10,40 @@ export const SEEN_SEND_MS = 5000;
 /** The API takes no more in one request. */
 const SEEN_MAX_IDS = 30;
 
+type Queue = {
+  queued: Set<string>;
+  sent: Set<string>;
+  timer?: ReturnType<typeof setTimeout>;
+};
+
+// One queue for every screen that sees cards.
+const queues = new WeakMap<QueryClient, Queue>();
+
+const queueOf = (client: QueryClient) => {
+  let queue = queues.get(client);
+  if (!queue) {
+    queue = { queued: new Set(), sent: new Set() };
+    queues.set(client, queue);
+  }
+  return queue;
+};
+
 /**
  * Impressions. Returns the way to queue the cards that were seen; the queue is
  * sent at most every `SEEN_SEND_MS`, and when the app goes to the background.
  */
 export function useSeenQueue() {
   const client = useQueryClient();
-  const queued = useRef(new Set<string>());
-  const sent = useRef(new Set<string>());
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const flush = useCallback(() => {
-    clearTimeout(timer.current);
-    timer.current = undefined;
-    const ids = [...queued.current].slice(0, SEEN_MAX_IDS);
+    const queue = queueOf(client);
+    clearTimeout(queue.timer);
+    queue.timer = undefined;
+    const ids = [...queue.queued].slice(0, SEEN_MAX_IDS);
     if (ids.length === 0) return;
     ids.forEach((id) => {
-      queued.current.delete(id);
-      sent.current.add(id);
+      queue.queued.delete(id);
+      queue.sent.add(id);
     });
     feedControllerSeen({ contentItemIds: ids }).then(
       () => {
@@ -41,8 +57,8 @@ export function useSeenQueue() {
       // Best effort: they go with the next send.
       () => {
         ids.forEach((id) => {
-          sent.current.delete(id);
-          queued.current.add(id);
+          queue.sent.delete(id);
+          queue.queued.add(id);
         });
       },
     );
@@ -60,14 +76,15 @@ export function useSeenQueue() {
 
   return useCallback(
     (cards: FeedCard[]) => {
+      const queue = queueOf(client);
       for (const { contentItemId, state } of cards) {
-        if (state !== 'unseen' || sent.current.has(contentItemId)) continue;
-        queued.current.add(contentItemId);
+        if (state !== 'unseen' || queue.sent.has(contentItemId)) continue;
+        queue.queued.add(contentItemId);
       }
-      if (queued.current.size > 0) {
-        timer.current ??= setTimeout(flush, SEEN_SEND_MS);
+      if (queue.queued.size > 0) {
+        queue.timer ??= setTimeout(flush, SEEN_SEND_MS);
       }
     },
-    [flush],
+    [client, flush],
   );
 }

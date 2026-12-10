@@ -19,6 +19,14 @@ export function formatShortFeedDate(localDate: string): string {
   return `${weekday}, ${format(localDate, { day: 'numeric', month: 'short' })}`;
 }
 
+/** "9 October 2026": the day of `instant` on the device. */
+export function formatPublishedDate(instant: string): string {
+  return new Date(instant).toLocaleDateString(
+    getLocales()[0]?.languageTag ?? 'en',
+    { day: 'numeric', month: 'long', year: 'numeric' },
+  );
+}
+
 /** The device's date at `time`, as `YYYY-MM-DD`. */
 export function localDay(time: number): string {
   const date = new Date(time);

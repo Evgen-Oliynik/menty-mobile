@@ -1,14 +1,36 @@
-import { FlashList } from '@shopify/flash-list';
-import { type ReactNode, useRef, useState } from 'react';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import * as WebBrowser from 'expo-web-browser';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { LayoutAnimation, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { feedControllerOpenOriginal } from '../api/generated/endpoints';
 
 import type { FeedCard as Card } from '../api/generated/model';
 import { theme } from '../theme/tokens';
 import { SegmentedFilter } from '../ui/segmented-filter';
+import { Snackbar } from '../ui/snackbar';
+import { useCardActions } from './card-actions';
+import { CardDetails } from './card-details';
+import { CardMenu, MENU_HEIGHT } from './card-menu';
 import { FeedCard } from './feed-card';
 import { FeedEnd } from './feed-end';
 import { type FeedFilter, feedFilters } from './filters';
+import { useSeenQueue } from './seen-queue';
+
+// An impression: at least half of a card, for a second.
+const viewabilityConfig = {
+  itemVisiblePercentThreshold: 50,
+  minimumViewTime: 1000,
+};
+
+type Snack = {
+  /** Tells one message from the next, to restart its time. */
+  key: number;
+  message: string;
+  undo?: () => void;
+};
 
 type FeedListProps = {
   /** Scrolls away with the list. */
@@ -36,8 +58,56 @@ export function FeedList({
       card.state !== 'hidden' && (filter === 'all' || card.format === filter),
   );
 
+  const listRef = useRef<FlashListRef<Card>>(null);
+  const seen = useSeenQueue();
+  // The list reports only a change of positions: another card in the same one
+  // would never be seen.
+  const shownIds = shown.map((card) => card.contentItemId).join();
+  useEffect(() => {
+    listRef.current?.recomputeViewableItems();
+  }, [shownIds]);
+
+  const [snack, setSnack] = useState<Snack>();
+  const snackKey = useRef(0);
+  const showSnack = (message: string, undo?: () => void) =>
+    setSnack({ key: ++snackKey.current, message, undo });
+  const act = useCardActions({
+    onListChange: () => {
+      listRef.current?.prepareForLayoutAnimationRender();
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    },
+    onError: () => showSnack(t('feed.actionError')),
+  });
+
+  const hide = (card: Card) => {
+    showSnack(t('feed.hidden'), () => act(card, 'hidden', false));
+    act(card, 'hidden', true);
+  };
+  const toggleSaved = (card: Card) => act(card, 'saved', !card.saved);
+  const openOriginal = (card: Card) => {
+    // It rejects when a browser is already open: there is nothing to do then.
+    WebBrowser.openBrowserAsync(card.canonicalUrl).catch(() => {});
+    // Not awaited above, as it settles only when the browser is closed. Only a
+    // log: nothing to undo or to tell if it fails.
+    feedControllerOpenOriginal(card.contentItemId).catch(() => {});
+  };
+
+  const insets = useSafeAreaInsets();
+  const height = useRef(Infinity);
+  const [menu, setMenu] = useState<{ id: string; top: number }>();
+  const closeMenu = () => setMenu(undefined);
+  const [detailsId, setDetailsId] = useState<string>();
+  const find = (id?: string) => shown.find((card) => card.contentItemId === id);
+  const menuCard = find(menu?.id);
+  const detailsCard = find(detailsId);
+
   const list = (
     <FlashList
+      ref={listRef}
+      viewabilityConfig={viewabilityConfig}
+      onViewableItemsChanged={({ viewableItems }) =>
+        seen(viewableItems.map(({ item }) => item))
+      }
       testID="feed-list"
       onScroll={({ nativeEvent }) =>
         setCollapsed(nativeEvent.contentOffset.y >= titleBottom.current)
@@ -46,7 +116,28 @@ export function FeedList({
       data={shown}
       keyExtractor={(card) => card.contentItemId}
       getItemType={(card) => card.format}
-      renderItem={({ item }) => <FeedCard card={item} />}
+      renderItem={({ item }) => (
+        <FeedCard
+          card={item}
+          onDone={() => act(item, 'done', item.state !== 'done')}
+          onSave={() => toggleSaved(item)}
+          onHide={() => hide(item)}
+          onMore={(pageY) =>
+            setMenu({
+              id: item.contentItemId,
+              // Below the button, but never off the bottom. The screen starts
+              // below the status bar.
+              top: Math.max(
+                0,
+                Math.min(
+                  pageY - insets.top + theme.space.md,
+                  height.current - MENU_HEIGHT,
+                ),
+              ),
+            })
+          }
+        />
+      )}
       // A chat's behaviour: here it would jump on a change of filter.
       maintainVisibleContentPosition={{ disabled: true }}
       showsVerticalScrollIndicator={false}
@@ -89,9 +180,39 @@ export function FeedList({
   );
 
   return (
-    <View style={styles.container}>
+    <View
+      onLayout={({ nativeEvent }) => {
+        height.current = nativeEvent.layout.height;
+      }}
+      style={styles.container}
+    >
       {list}
       {collapsed && <View style={styles.pinned}>{collapsedHeader}</View>}
+      {snack && (
+        <Snackbar
+          key={snack.key}
+          message={snack.message}
+          action={snack.undo && { label: t('feed.undo'), onPress: snack.undo }}
+          onDismiss={() => setSnack(undefined)}
+        />
+      )}
+      {menu && menuCard && (
+        <CardMenu
+          card={menuCard}
+          top={menu.top}
+          onDetails={() => setDetailsId(menu.id)}
+          onOpenOriginal={() => openOriginal(menuCard)}
+          onSave={() => toggleSaved(menuCard)}
+          onHide={() => hide(menuCard)}
+          onClose={closeMenu}
+        />
+      )}
+      {detailsCard && (
+        <CardDetails
+          card={detailsCard}
+          onClose={() => setDetailsId(undefined)}
+        />
+      )}
     </View>
   );
 }

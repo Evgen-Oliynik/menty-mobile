@@ -50,7 +50,8 @@ const card: FeedCard = {
   reason: 'Why r',
   saved: false,
   source: { key: 'src', name: 'The Source', iconUrl: null },
-  state: 'unseen',
+  // No impression is sent for it, so the requests counted are the feed's.
+  state: 'seen',
   summary: null,
   title: 'Title r',
   topic: null,

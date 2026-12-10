@@ -192,7 +192,24 @@
     "save": "Save",
     "notForMe": "Not for me",
     "more": "More",
-    "play": "Play"
+    "play": "Play",
+    "saved": "Saved",
+    "hidden": "Hidden. You'll see less like this.",
+    "undo": "Undo",
+    "actionError": "That didn't work. Your change was undone.",
+    "menu": {
+      "details": "Details",
+      "openOriginal": "Open original",
+      "close": "Close menu"
+    },
+    "details": {
+      "source": "Source",
+      "author": "Author",
+      "published": "Published",
+      "topic": "Topic",
+      "length": "Length",
+      "close": "Close"
+    }
   },
   "gate": {
     "loadError": "Couldn't connect. Try again.",

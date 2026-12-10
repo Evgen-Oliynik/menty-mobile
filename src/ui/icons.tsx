@@ -1,13 +1,18 @@
 import Svg, { Path } from 'react-native-svg';
 
 type IconProps = { color: string; size: number };
+type StrokeIconProps = IconProps & {
+  /** Paints the inside of the outline too. */
+  filled?: boolean;
+};
 
 function strokeIcon(d: string) {
-  return function Icon({ color, size }: IconProps) {
+  return function Icon({ color, size, filled }: StrokeIconProps) {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         <Path
           d={d}
+          fill={filled ? color : 'none'}
           stroke={color}
           strokeWidth={2}
           strokeLinecap="round"
@@ -59,6 +64,9 @@ export const BookIcon = strokeIcon(
   'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3Z',
 );
 export const PlayIcon = strokeIcon('M7 4v16l13-8Z');
+export const InfoIcon = strokeIcon(
+  'M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
+);
 export const CloseIcon = strokeIcon('M18 6 6 18M6 6l12 12');
 
 /** A filled scalloped badge with a check cut into it in `checkColor`. */

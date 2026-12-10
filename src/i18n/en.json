@@ -162,8 +162,18 @@
     "arrivesIn": "In {{hours}} h {{minutes}} min",
     "arrives": "Your feed arrives at {{time}}.",
     "nothing": "Until then, there's nothing to scroll here. That's the point.",
-    "loadError": "Couldn't load your feed. Try again.",
-    "retry": "Try again",
+    "errorTitle": "Your feed didn't load.",
+    "errorBody": "Probably the connection. Check it and try again.",
+    "retry": "Retry",
+    "building": "Putting your feed together…",
+    "emptyTitle": "Nothing new today.",
+    "emptyBody": "Your next feed arrives at {{time}}.",
+    "end": {
+      "title": "That's it for today.",
+      "body": "Go live a little.",
+      "talk": "Talk to Menty",
+      "next": "Next feed tomorrow at {{time}}"
+    },
     "title": "Today's feed",
     "filter": {
       "all": "All",

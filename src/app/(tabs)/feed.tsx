@@ -4,28 +4,52 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
-  Pressable,
+  AppState,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
 import {
+  type feedControllerToday,
   getOnboardingControllerGetQueryKey,
   useFeedControllerToday,
 } from '../../api/generated/endpoints';
 import { ApiError } from '../../api/http';
+import { CollapsedHeader, HeaderActions } from '../../feed/feed-header';
 import { FeedList } from '../../feed/feed-list';
-import { Avatar } from '../../shell/avatar';
+import {
+  FeedBuilding,
+  FeedEmpty,
+  FeedError,
+  StateCard,
+} from '../../feed/feed-states';
 import { timeUntil, useMinuteClock } from '../../shell/countdown';
-import { formatFeedDate } from '../../shell/feed-date';
+import { formatFeedDate, localDay } from '../../shell/feed-date';
 import { theme } from '../../theme/tokens';
-import { Button } from '../../ui/button';
-import { BellIcon, ClockIcon } from '../../ui/icons';
+import { ClockIcon } from '../../ui/icons';
 import { Screen } from '../../ui/screen';
 
 const notOnboarded = (error: unknown) =>
   error instanceof ApiError && error.code === 'onboarding_required';
+
+type Feed = Awaited<ReturnType<typeof feedControllerToday>>;
+
+/** When the next feed is due, unless one is being built right now. */
+const nextDelivery = (feed: Feed) => {
+  if (feed.status === 'waiting') return feed.deliversAt;
+  if (feed.status === 'ready') return feed.nextDeliversAt;
+  return undefined;
+};
+
+/** Whether the day moved on, or a delivery passed, since `feed` was fetched. */
+function isOutdated(feed: Feed, now: number) {
+  // A feed being built is polled already.
+  if (feed.status === 'building') return false;
+  return (
+    feed.localDate !== localDay(now) || Date.parse(nextDelivery(feed)!) <= now
+  );
+}
 
 export default function FeedTab() {
   const { t } = useTranslation();
@@ -34,7 +58,13 @@ export default function FeedTab() {
   const now = useMinuteClock();
   const { data, error, isError, isFetching, refetch } = useFeedControllerToday({
     // Retrying cannot change a `403`.
-    query: { retry: (count, e) => !notOnboarded(e) && count < 3 },
+    query: {
+      retry: (count, e) => !notOnboarded(e) && count < 3,
+      refetchInterval: ({ state }) =>
+        state.data?.status === 'building'
+          ? state.data.retryAfterSec * 1000
+          : false,
+    },
   });
 
   // The server forgot the onboarding (a reset): the gate asks it again.
@@ -47,88 +77,80 @@ export default function FeedTab() {
     router.replace('/');
   }, [sentBack, queryClient, router]);
 
-  // The moment it arrives, the feed is asked again.
-  const waiting = data?.status === 'waiting' ? data : undefined;
-  const arrived =
-    waiting !== undefined && new Date(waiting.deliversAt).getTime() <= now;
+  // The moment the next feed is due, it is asked for.
+  const deadline = data && nextDelivery(data);
+  const due = deadline !== undefined && Date.parse(deadline) <= now;
   useEffect(() => {
-    if (arrived) void refetch();
-  }, [arrived, refetch]);
+    if (due) void refetch();
+  }, [due, refetch]);
 
-  const { hours, minutes } = waiting
-    ? timeUntil(waiting.deliversAt, now)
-    : { hours: 0, minutes: 0 };
-  const date = formatFeedDate(
-    data && data.status !== 'building'
-      ? data.localDate
-      : new Date(now).toISOString().slice(0, 10),
-  );
+  // The clock does not run in the background: a return to the app looks again.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && data && isOutdated(data, Date.now())) {
+        void refetch();
+      }
+    });
+    return () => subscription.remove();
+  }, [data, refetch]);
+
+  const localDate =
+    data && data.status !== 'building' ? data.localDate : localDay(now);
 
   const header = (
     <View style={styles.header}>
-      <Text style={styles.date}>{date}</Text>
-      <View style={styles.actions}>
-        {/* No action yet. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('feed.notifications')}
-          hitSlop={theme.space.xs}
-        >
-          <BellIcon color={theme.color.icon.primary} size={22} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('feed.settings')}
-          hitSlop={theme.space.xs}
-          onPress={() => router.push('/settings')}
-        >
-          <Avatar />
-        </Pressable>
-      </View>
+      <Text style={styles.date}>{formatFeedDate(localDate)}</Text>
+      <HeaderActions />
     </View>
   );
 
-  if (data?.status === 'ready') {
+  if (data?.status === 'ready' && data.items.length > 0) {
     return (
       <Screen edges={['top']}>
-        <FeedList header={header} items={data.items} />
+        <FeedList
+          header={header}
+          collapsedHeader={<CollapsedHeader localDate={localDate} />}
+          items={data.items}
+          nextDeliversAt={data.nextDeliversAt}
+        />
       </Screen>
     );
+  }
+
+  let body = (
+    <ActivityIndicator
+      color={theme.color.action.primary}
+      style={styles.spinner}
+    />
+  );
+  if (data?.status === 'waiting') {
+    const { hours, minutes } = timeUntil(data.deliversAt, now);
+    body = (
+      <StateCard style={styles.alone}>
+        <View style={styles.pill}>
+          <ClockIcon color={theme.color.icon.primary} size={14} />
+          <Text style={styles.pillLabel}>
+            {t('feed.arrivesIn', { hours, minutes })}
+          </Text>
+        </View>
+        <Text accessibilityRole="header" style={styles.title}>
+          {t('feed.arrives', { time: data.deliveryTime })}
+        </Text>
+        <Text style={styles.body}>{t('feed.nothing')}</Text>
+      </StateCard>
+    );
+  } else if (data?.status === 'building') {
+    body = <FeedBuilding />;
+  } else if (data?.status === 'ready') {
+    body = <FeedEmpty deliveryTime={data.deliveryTime} />;
+  } else if (isError && !isFetching && !sentBack) {
+    body = <FeedError onRetry={() => void refetch()} />;
   }
 
   return (
     <Screen edges={['top']}>
       {header}
-
-      <View style={styles.card}>
-        {waiting ? (
-          <>
-            <View style={styles.pill}>
-              <ClockIcon color={theme.color.icon.primary} size={14} />
-              <Text style={styles.pillLabel}>
-                {t('feed.arrivesIn', { hours, minutes })}
-              </Text>
-            </View>
-            <Text accessibilityRole="header" style={styles.title}>
-              {t('feed.arrives', { time: waiting.deliveryTime })}
-            </Text>
-            <Text style={styles.body}>{t('feed.nothing')}</Text>
-          </>
-        ) : isError && !isFetching && !sentBack ? (
-          <>
-            <Text accessibilityRole="alert" style={styles.body}>
-              {t('feed.loadError')}
-            </Text>
-            <Button
-              variant="secondary"
-              label={t('feed.retry')}
-              onPress={() => void refetch()}
-            />
-          </>
-        ) : (
-          <ActivityIndicator color={theme.color.action.primary} />
-        )}
-      </View>
+      {body}
     </Screen>
   );
 }
@@ -141,14 +163,8 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space.sm,
   },
   date: { ...theme.type.bodyM, color: theme.color.text.primary },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: theme.space.md },
-  card: {
-    gap: theme.space.md,
-    marginTop: theme.space.xl,
-    padding: theme.space.xl,
-    borderRadius: theme.radius.card,
-    backgroundColor: theme.color.bg.surface,
-  },
+  spinner: { marginTop: theme.space.xl },
+  alone: { marginTop: theme.space.xl },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

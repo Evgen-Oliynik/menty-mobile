@@ -1,7 +1,6 @@
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,16 +14,8 @@ import {
   View,
 } from 'react-native';
 
-import {
-  getFeedControllerTodayQueryKey,
-  getSettingsControllerGetQueryKey,
-  useSettingsControllerGet,
-  useSettingsControllerUpdate,
-} from '../api/generated/endpoints';
-import type {
-  SettingsResponse,
-  UpdateSettingsRequest,
-} from '../api/generated/model';
+import { useSettingsControllerGet } from '../api/generated/endpoints';
+import { useSaveSettings } from '../shell/use-save-settings';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
 import {
@@ -55,43 +46,6 @@ function toTime(date: Date) {
     STEP_MINUTES;
   const wrapped = total % (24 * 60);
   return `${pad(Math.floor(wrapped / 60))}:${pad(wrapped % 60)}`;
-}
-
-/** `PATCH /settings`, optimistic: the cache changes first, failure restores it. */
-function useSaveSettings() {
-  const queryClient = useQueryClient();
-  const queryKey = getSettingsControllerGetQueryKey();
-  const [failed, setFailed] = useState(false);
-  const { mutate } = useSettingsControllerUpdate({
-    mutation: {
-      onMutate: async ({ data }) => {
-        setFailed(false);
-        await queryClient.cancelQueries({ queryKey });
-        const previous = queryClient.getQueryData<SettingsResponse>(queryKey);
-        queryClient.setQueryData<SettingsResponse>(
-          queryKey,
-          (current) => current && { ...current, ...data },
-        );
-        return { previous };
-      },
-      onError: (_error, _vars, context) => {
-        setFailed(true);
-        if (context?.previous)
-          queryClient.setQueryData(queryKey, context.previous);
-      },
-      onSettled: () => {
-        void queryClient.invalidateQueries({ queryKey });
-        // The waiting card shows the delivery time.
-        void queryClient.invalidateQueries({
-          queryKey: getFeedControllerTodayQueryKey(),
-        });
-      },
-    },
-  });
-  return {
-    save: (data: UpdateSettingsRequest) => mutate({ data }),
-    failed,
-  };
 }
 
 function Row({

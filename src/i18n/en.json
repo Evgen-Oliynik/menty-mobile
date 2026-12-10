@@ -211,6 +211,31 @@
       "close": "Close"
     }
   },
+  "reader": {
+    "back": "Back",
+    "progress": "Reading progress",
+    "minutesLeft": "{{count}} min left",
+    "finished": "Finished",
+    "minutesRead": "{{count}} min read",
+    "openOriginal": "Open original",
+    "preview": "This source shares only a preview.",
+    "readOn": "Read on {{source}}",
+    "loading": "Loading the article",
+    "loadError": "Couldn't load this article. Check your connection and try again.",
+    "retry": "Retry",
+    "bullet": "•",
+    "number": "{{number}}.",
+    "textSize": {
+      "sample": "Aa",
+      "button": "Text size",
+      "title": "Text size",
+      "close": "Close",
+      "small": "Small",
+      "default": "Default",
+      "large": "Large",
+      "extraLarge": "Extra large"
+    }
+  },
   "gate": {
     "loadError": "Couldn't connect. Try again.",
     "retry": "Try again"

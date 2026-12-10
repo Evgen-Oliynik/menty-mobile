@@ -11,8 +11,8 @@ type ReaderHeaderProps = {
   onBack: () => void;
   /** The pill and Aa, once there is an article. */
   article?: {
-    /** How much is read, from 0 to 1. */
-    progress: number;
+    /** How much is read, from 0 to 1. A preview has no pill. */
+    progress: number | null;
     lengthSec: number | null;
     onTextSize?: () => void;
   };
@@ -34,7 +34,11 @@ export function ReaderHeader({ top, onBack, article }: ReaderHeaderProps) {
       </Pressable>
       {article && (
         <>
-          <Pill progress={article.progress} lengthSec={article.lengthSec} />
+          {article.progress === null ? (
+            <View style={styles.gap} />
+          ) : (
+            <Pill progress={article.progress} lengthSec={article.lengthSec} />
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('reader.textSize.button')}
@@ -109,6 +113,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  gap: { flex: 1 },
   textSize: { ...theme.type.bodyM, color: theme.color.text.primary },
   pill: {
     ...glass,

@@ -21,7 +21,11 @@ export function BottomSheet({
     <Modal transparent animationType="slide" onRequestClose={onClose}>
       {/* A tap outside closes; screen readers have the button below. */}
       <Pressable accessible={false} onPress={onClose} style={styles.scrim} />
-      <SafeAreaView edges={['bottom']} style={styles.sheet}>
+      <SafeAreaView
+        testID="bottom-sheet"
+        edges={['bottom']}
+        style={styles.sheet}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={closeLabel}

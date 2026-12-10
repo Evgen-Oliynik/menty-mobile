@@ -35,12 +35,17 @@ import { ReaderBlocks } from './reader-blocks';
 import { HEADER_HEIGHT, ReaderHeader } from './reader-header';
 import { TextSizeSheet } from './text-size-sheet';
 
+const ORIGINAL_SIZE = 52;
+
 /** An article, read in the app. */
 export function Reader({ contentItemId }: { contentItemId: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const headerTop = insets.top + theme.space.xs;
+  const originalBottom = insets.bottom + theme.space.xs;
+  // Snackbars stay clear of the floating ↗.
+  const snackBottom = originalBottom + ORIGINAL_SIZE + theme.space.xs;
 
   const { data, isError, isFetching, refetch } =
     useContentControllerGet(contentItemId);
@@ -159,7 +164,11 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
             <Text accessibilityRole="header" style={styles.title}>
               {data.title}
             </Text>
-            <Byline author={data.author} lengthSec={data.lengthSec} />
+            {/* A preview's length is the whole article's, not what is here. */}
+            <Byline
+              author={data.author}
+              lengthSec={data.fullText ? data.lengthSec : null}
+            />
             <ReaderBlocks blocks={data.blocks} scale={scale} />
             {!data.fullText && (
               <>
@@ -191,7 +200,7 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
         top={headerTop}
         onBack={back}
         article={{
-          progress,
+          progress: data.fullText ? progress : null,
           lengthSec: data.lengthSec,
           // A choice before the settings arrive would have nothing to change.
           onTextSize: settings.data ? () => setSizing(true) : undefined,
@@ -203,14 +212,16 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
           accessibilityRole="button"
           accessibilityLabel={t('reader.openOriginal')}
           onPress={openOriginal}
-          style={[styles.original, { bottom: insets.bottom + theme.space.xs }]}
+          style={[styles.original, { bottom: originalBottom }]}
         >
           <ArrowUpRightIcon color={theme.color.icon.primary} size={20} />
         </Pressable>
       )}
 
-      {failed && !snackDismissed && (
+      {/* Under the open sheet nobody would see it: the sheet says it. */}
+      {failed && !sizing && !snackDismissed && (
         <Snackbar
+          bottom={snackBottom}
           message={t('settings.saveError')}
           onDismiss={() => setSnackDismissed(true)}
         />
@@ -218,6 +229,7 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
       {failure > 0 && (
         <Snackbar
           key={failure}
+          bottom={snackBottom}
           message={t('feed.actionError')}
           onDismiss={() => setFailure(0)}
         />
@@ -225,11 +237,16 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
       {sizing && (
         <TextSizeSheet
           value={scale}
+          error={failed ? t('settings.saveError') : undefined}
           onChange={(readerTextScale) => {
             setSnackDismissed(false);
             save({ readerTextScale });
           }}
-          onClose={() => setSizing(false)}
+          onClose={() => {
+            setSizing(false);
+            // Read in the sheet: no snackbar to repeat it.
+            if (failed) setSnackDismissed(true);
+          }}
         />
       )}
     </View>
@@ -323,8 +340,8 @@ const styles = StyleSheet.create({
   original: {
     position: 'absolute',
     right: theme.space.md,
-    width: 52,
-    height: 52,
+    width: ORIGINAL_SIZE,
+    height: ORIGINAL_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

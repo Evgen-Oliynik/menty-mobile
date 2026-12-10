@@ -14,12 +14,15 @@ const sizes = [
 
 type TextSizeSheetProps = {
   value: TextScale;
+  /** Why the last choice was undone. It shows here, as the sheet covers the screen. */
+  error?: string;
   onChange: (scale: TextScale) => void;
   onClose: () => void;
 };
 
 export function TextSizeSheet({
   value,
+  error,
   onChange,
   onClose,
 }: TextSizeSheetProps) {
@@ -57,12 +60,18 @@ export function TextSizeSheet({
           );
         })}
       </View>
+      {error && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      )}
     </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
   title: { ...theme.type.headingM, color: theme.color.text.primary },
+  error: { ...theme.type.bodyS, color: theme.color.text.secondary },
   options: { flexDirection: 'row', gap: theme.space.xs },
   option: {
     flex: 1,

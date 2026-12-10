@@ -8,6 +8,8 @@ export const SNACKBAR_MS = 5000;
 type SnackbarProps = {
   message: string;
   action?: { label: string; onPress: () => void };
+  /** How far above the screen's bottom edge, if not just over it. */
+  bottom?: number;
   /** Called after `SNACKBAR_MS`, and after the action. */
   onDismiss: () => void;
 };
@@ -16,7 +18,12 @@ type SnackbarProps = {
  * A short message over the bottom of the screen. Give each message its own
  * `key`: the time starts when it mounts.
  */
-export function Snackbar({ message, action, onDismiss }: SnackbarProps) {
+export function Snackbar({
+  message,
+  action,
+  bottom,
+  onDismiss,
+}: SnackbarProps) {
   const expire = useEffectEvent(onDismiss);
   useEffect(() => {
     const timer = setTimeout(() => expire(), SNACKBAR_MS);
@@ -24,7 +31,10 @@ export function Snackbar({ message, action, onDismiss }: SnackbarProps) {
   }, []);
 
   return (
-    <View accessibilityLiveRegion="polite" style={styles.bar}>
+    <View
+      accessibilityLiveRegion="polite"
+      style={[styles.bar, bottom !== undefined && { bottom }]}
+    >
       <Text style={styles.message}>{message}</Text>
       {action && (
         <Pressable

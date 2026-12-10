@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
@@ -223,7 +223,9 @@ it('applies a text size at once and saves it', async () => {
   expect(saved).toEqual({ readerTextScale: 1.25 });
 });
 
-it('goes back to the saved size when saving fails', async () => {
+const saveError = "Couldn't save. Your change was undone.";
+
+it('says in the open sheet that saving failed', async () => {
   saveFails = true;
   await open();
   await fireEvent.press(screen.getByLabelText('Text size'));
@@ -231,9 +233,40 @@ it('goes back to the saved size when saving fails', async () => {
   await wait();
 
   expect(fontSize('Most of us never really leave work.')).toBe(16);
+  const sheet = within(screen.getByTestId('bottom-sheet'));
+  expect(sheet.getByRole('alert')).toHaveTextContent(saveError);
+  expect(screen.getAllByText(saveError)).toHaveLength(1);
+
+  // Read there, so closing the sheet does not say it again.
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByText(saveError)).toBeNull();
+
+  saveFails = false;
+  await fireEvent.press(screen.getByLabelText('Text size'));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Large' }));
+  await wait(0);
+  expect(screen.queryByText(saveError)).toBeNull();
+});
+
+it('says in a snackbar that saving failed after the sheet closed', async () => {
+  await open();
+  let fail: (error: Error) => void = () => {};
+  request.mockImplementation(((path: string, init?: RequestInit) =>
+    init?.method === 'PATCH'
+      ? new Promise((_resolve, reject) => (fail = reject))
+      : fakeServer(path, init)) as typeof http);
+  await fireEvent.press(screen.getByLabelText('Text size'));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Large' }));
+  await wait(0);
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => fail(new ApiError(500, 'internal_error', 'Broken')));
+  await wait();
+
+  expect(screen.queryByTestId('bottom-sheet')).toBeNull();
+  // Over the ↗ button: 8 from the edge, 52 of button, 8 between.
   expect(
-    screen.getByText("Couldn't save. Your change was undone."),
-  ).toBeOnTheScreen();
+    StyleSheet.flatten(screen.getByText(saveError).parent!.props.style),
+  ).toMatchObject({ bottom: 68 });
 });
 
 it('counts the minutes left down to Finished', async () => {
@@ -296,4 +329,20 @@ it('shows a skeleton, then an error with Retry', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
   await wait();
   expect(screen.getByText('A simple ritual')).toBeOnTheScreen();
+});
+
+it('shows no progress or length for a preview that fits the screen', async () => {
+  content = article({ fullText: false });
+  await open();
+  await fireEvent(screen.getByTestId('reader-scroll'), 'layout', {
+    nativeEvent: { layout: { height: 800 } },
+  });
+  await fireEvent(screen.getByTestId('article'), 'layout', {
+    nativeEvent: { layout: { height: 600 } },
+  });
+
+  expect(screen.queryByRole('progressbar')).toBeNull();
+  expect(screen.queryByText(/min left|min read|Finished/)).toBeNull();
+  expect(screen.getByLabelText('Back')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Text size')).toBeOnTheScreen();
 });

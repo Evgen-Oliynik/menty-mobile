@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
@@ -8,6 +9,7 @@ import { AppState, type AppStateStatus, LayoutAnimation } from 'react-native';
 
 import type { FeedCard } from '../api/generated/model';
 import { ApiError, http } from '../api/http';
+import TabsLayout from '../app/(tabs)/_layout';
 import FeedTab from '../app/(tabs)/feed';
 import { i18n } from '../i18n';
 
@@ -100,7 +102,13 @@ const wait = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 async function open(...cards: FeedCard[]) {
   server = new Map(cards.map((item) => [item.contentItemId, item]));
   await renderRouter(
-    { '(tabs)/feed': FeedTab },
+    {
+      '(tabs)/_layout': TabsLayout,
+      '(tabs)/feed': FeedTab,
+      '(tabs)/calm': () => null,
+      '(tabs)/pulse': () => null,
+      '(tabs)/talk': () => null,
+    },
     { initialUrl: '/feed', wrapper: Providers },
   );
   // The request, then the list's own layout pass.
@@ -423,6 +431,22 @@ describe('impressions', () => {
 
     await background();
     expect(seenBatches).toEqual([['a'], ['a']]);
+  });
+
+  it('queues nothing from another tab, and its cards after a return', async () => {
+    await open(card('a'));
+    await act(async () => router.navigate('/calm'));
+    server = new Map([['b', unseen('b')]]);
+    await act(() => client.refetchQueries());
+
+    await wait(7000);
+    await background();
+    expect(seenBatches).toEqual([]);
+
+    await act(async () => router.navigate('/feed'));
+    await wait(1500);
+    await background();
+    expect(seenBatches).toEqual([['b']]);
   });
 
   it('does not queue what is already seen', async () => {

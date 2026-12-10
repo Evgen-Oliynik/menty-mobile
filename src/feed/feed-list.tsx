@@ -1,4 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useIsFocused } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -60,12 +61,14 @@ export function FeedList({
 
   const listRef = useRef<FlashListRef<Card>>(null);
   const seen = useSeenQueue();
-  // The list reports only a change of positions: another card in the same one
-  // would never be seen.
+  // Nobody sees the cards while another tab or screen is in front.
+  const focused = useIsFocused();
+  // The list reports only a change of positions: another card in the same one,
+  // or the same card after a return to the screen, would never be seen.
   const shownIds = shown.map((card) => card.contentItemId).join();
   useEffect(() => {
     listRef.current?.recomputeViewableItems();
-  }, [shownIds]);
+  }, [shownIds, focused]);
 
   const [snack, setSnack] = useState<Snack>();
   const snackKey = useRef(0);
@@ -105,9 +108,9 @@ export function FeedList({
     <FlashList
       ref={listRef}
       viewabilityConfig={viewabilityConfig}
-      onViewableItemsChanged={({ viewableItems }) =>
-        seen(viewableItems.map(({ item }) => item))
-      }
+      onViewableItemsChanged={({ viewableItems }) => {
+        if (focused) seen(viewableItems.map(({ item }) => item));
+      }}
       testID="feed-list"
       onScroll={({ nativeEvent }) =>
         setCollapsed(nativeEvent.contentOffset.y >= titleBottom.current)

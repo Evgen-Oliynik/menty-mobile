@@ -161,6 +161,11 @@ describe('a ready feed', () => {
     expect(screen.queryByText(/min/)).toBeNull();
   });
 
+  it('keeps the author when the length is unknown', async () => {
+    await open([card('r', 'read', { lengthSec: null })]);
+    expect(screen.getByText('Read · Author of r')).toBeTruthy();
+  });
+
   it('filters the loaded items by format', async () => {
     await open([read, watch, listen]);
     await filter('Watch');

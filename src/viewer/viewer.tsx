@@ -29,6 +29,7 @@ import { SAVE_EVERY_MS, usePlayer } from '../player/player';
 import { formatTime } from '../player/format-time';
 import { HEADER_HEIGHT, ReaderHeader } from '../reader/reader-header';
 import { Skeleton } from '../reader/reader';
+import { useUsageClaim } from '../usage/usage-provider';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
 import { ArrowUpRightIcon, CheckIcon } from '../ui/icons';
@@ -48,7 +49,14 @@ const PLAYER_PAGE =
   'https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html';
 
 /** A YouTube video, watched in the app. */
-export function Viewer({ contentItemId }: { contentItemId: string }) {
+export function Viewer({
+  contentItemId,
+  fromFeed = false,
+}: {
+  contentItemId: string;
+  /** Opened from the Feed tab, not from the Library. */
+  fromFeed?: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -85,6 +93,12 @@ export function Viewer({ contentItemId }: { contentItemId: string }) {
   // itself. A pause forced by `visible` is not one.
   const [wantsPlay, setWantsPlay] = useState(true);
   const [ended, setEnded] = useState(false);
+  // The video is running: what the usage clock counts.
+  const [running, setRunning] = useState(false);
+  useUsageClaim(
+    'viewer',
+    running && visible ? { surface: 'viewer', contentItemId, fromFeed } : null,
+  );
   const [failed, setFailed] = useState(false);
   const visibleRef = useRef(visible);
   useEffect(() => {
@@ -151,11 +165,13 @@ export function Viewer({ contentItemId }: { contentItemId: string }) {
       started.current = true;
       playing.current = true;
       finished.current = false;
+      setRunning(true);
       setEnded(false);
       setWantsPlay(true);
     } else if (state === PLAYER_STATES.PAUSED) {
       const was = playing.current;
       playing.current = false;
+      setRunning(false);
       if (was) {
         const finishPause = () => {
           if (started.current && !finished.current) save();
@@ -169,6 +185,7 @@ export function Viewer({ contentItemId }: { contentItemId: string }) {
       if (visibleRef.current) setWantsPlay(false);
     } else if (state === PLAYER_STATES.ENDED) {
       playing.current = false;
+      setRunning(false);
       if (!finished.current) {
         finished.current = true;
         save(true);

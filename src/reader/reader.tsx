@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import {
 import type { ContentResponse } from '../api/generated/model';
 import { useSeenQueue } from '../feed/seen-queue';
 import { useTodayDone } from '../feed/today-done';
+import { useUsageClaim } from '../usage/usage-provider';
 import { useSaveSettings } from '../shell/use-save-settings';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
@@ -36,7 +37,14 @@ import { TextSizeSheet } from './text-size-sheet';
 const ORIGINAL_SIZE = 52;
 
 /** An article, read in the app. */
-export function Reader({ contentItemId }: { contentItemId: string }) {
+export function Reader({
+  contentItemId,
+  fromFeed = false,
+}: {
+  contentItemId: string;
+  /** Opened from the Feed tab, not from the Library. */
+  fromFeed?: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -52,6 +60,12 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
   const scale = settings.data?.readerTextScale ?? 1;
   const [sizing, setSizing] = useState(false);
   const [snackDismissed, setSnackDismissed] = useState(false);
+
+  const focused = useIsFocused();
+  useUsageClaim(
+    'reader',
+    focused ? { surface: 'reader', contentItemId, fromFeed } : null,
+  );
 
   const { card, done, toggle, failure, dismissFailure } =
     useTodayDone(contentItemId);

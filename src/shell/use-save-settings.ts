@@ -5,6 +5,7 @@ import {
   getFeedControllerTodayQueryKey,
   getSettingsControllerGetQueryKey,
   getSettingsControllerUpdateMutationKey,
+  getUsageControllerTodayQueryKey,
   useSettingsControllerUpdate,
 } from '../api/generated/endpoints';
 import type {
@@ -41,6 +42,12 @@ export function useSaveSettings() {
         // This one still counts: a refetch now would undo a later choice.
         if (queryClient.isMutating({ mutationKey }) <= 1) {
           void queryClient.invalidateQueries({ queryKey });
+        }
+        // The daily limit follows the feed length.
+        if (data.feedMinutes !== undefined) {
+          void queryClient.invalidateQueries({
+            queryKey: getUsageControllerTodayQueryKey(),
+          });
         }
         // The waiting card shows the delivery time. The text size is not in it.
         if (data.readerTextScale === undefined) {

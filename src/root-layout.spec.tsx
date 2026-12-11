@@ -98,8 +98,13 @@ describe('root layout', () => {
   });
 
   // A stalled sign-in is shared by the next request until its own timeout
-  // aborts it: let it, so one test does not leak into the next.
-  afterEach(() => act(() => jest.advanceTimersByTimeAsync(25_000)));
+  // aborts it: let it, so one test does not leak into the next. The splash
+  // gives way after 15 s, and the usage request it then lets start stalls too.
+  afterEach(async () => {
+    for (let i = 0; i < 4; i++) {
+      await act(() => jest.advanceTimersByTimeAsync(25_000));
+    }
+  });
 
   it.each([
     ['the fonts load', () => fontState.mockReturnValue([false, null])],
@@ -167,6 +172,8 @@ describe('root layout', () => {
     await act(async () => replaced());
 
     await waitFor(() => expect(mountedFetch).toHaveBeenCalledTimes(2));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // The sign-in, then the launch requests (the session's and the usage
+    // clock's) once more.
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });

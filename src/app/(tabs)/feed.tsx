@@ -26,6 +26,7 @@ import {
 } from '../../feed/feed-states';
 import { timeUntil, useMinuteClock } from '../../shell/countdown';
 import { formatFeedDate, localDay } from '../../shell/feed-date';
+import { useFeedUsage } from '../../usage/usage-provider';
 import { theme } from '../../theme/tokens';
 import { ClockIcon } from '../../ui/icons';
 import { Screen } from '../../ui/screen';
@@ -56,6 +57,7 @@ export default function FeedTab() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const now = useMinuteClock();
+  useFeedUsage();
   const { data, error, isError, isFetching, refetch } = useFeedControllerToday({
     // Retrying cannot change a `403`.
     query: {

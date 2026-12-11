@@ -48,20 +48,20 @@ export function FeedCard({
       play(card.contentItemId, /* fromFeed */ true);
       router.push({
         pathname: '/listener/[contentItemId]',
-        params: { contentItemId: card.contentItemId },
+        params: { contentItemId: card.contentItemId, fromFeed: 'true' },
       });
       return;
     }
     if (card.format === 'read') {
       router.push({
         pathname: '/reader/[contentItemId]',
-        params: { contentItemId: card.contentItemId },
+        params: { contentItemId: card.contentItemId, fromFeed: 'true' },
       });
       return;
     }
     router.push({
       pathname: '/viewer/[contentItemId]',
-      params: { contentItemId: card.contentItemId },
+      params: { contentItemId: card.contentItemId, fromFeed: 'true' },
     });
   };
 

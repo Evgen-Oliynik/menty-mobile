@@ -14,7 +14,14 @@ import { usePlayer, usePlayerProgress } from './player';
 import { FAINT_ON_BRAND, SeekBar, Transport } from './transport';
 
 /** The full-screen player of one item. Closing it leaves the audio playing. */
-export function Listener({ contentItemId }: { contentItemId: string }) {
+export function Listener({
+  contentItemId,
+  fromFeed = false,
+}: {
+  contentItemId: string;
+  /** Opened from the Feed tab, not from the Library. */
+  fromFeed?: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -26,7 +33,7 @@ export function Listener({ contentItemId }: { contentItemId: string }) {
   const content = current?.content;
   const active = current && (status === 'playing' || status === 'loading');
   const ended = current && status === 'ended';
-  const start = () => play(contentItemId, current?.fromFeed ?? false);
+  const start = () => play(contentItemId, current?.fromFeed ?? fromFeed);
 
   // Opened by its address alone, with the item not in the player yet. Only
   // then: a pause must survive a visit.

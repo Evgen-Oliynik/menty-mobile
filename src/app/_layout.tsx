@@ -13,6 +13,7 @@ import { PlayerProvider } from '../player/player';
 import { fonts } from '../theme/fonts';
 import { theme } from '../theme/tokens';
 import { Splash } from '../ui/splash';
+import { UsageProvider } from '../usage/usage-provider';
 
 /** The splash gives way after this long, whatever the launch is waiting on. */
 const SPLASH_MAX_MS = 15_000;
@@ -55,8 +56,10 @@ function App() {
   return (
     <I18nextProvider i18n={i18n}>
       <ThemeProvider value={navigationTheme}>
-        <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <UsageProvider>
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerShown: false }} />
+        </UsageProvider>
       </ThemeProvider>
     </I18nextProvider>
   );

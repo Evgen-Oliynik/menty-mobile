@@ -156,6 +156,12 @@
     "title": "Create an account to unlock {{name}}.",
     "button": "Coming soon"
   },
+  "limit": {
+    "title": "That's your {{n}} minutes.",
+    "body": "The rest can wait. Go live a little.",
+    "remind1": "Remind me in 1 min",
+    "remind5": "Remind me in 5 min"
+  },
   "feed": {
     "notifications": "Notifications",
     "settings": "Settings",
@@ -175,6 +181,8 @@
       "next": "Next feed tomorrow at {{time}}"
     },
     "title": "Today's feed",
+    "minutesLeft": "{{n}} min left",
+    "timesUp": "Time's up",
     "filter": {
       "all": "All",
       "read": "Read",

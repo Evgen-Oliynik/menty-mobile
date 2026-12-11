@@ -10,6 +10,7 @@ import { useTodayDone } from '../feed/today-done';
 import { theme } from '../theme/tokens';
 import { ArrowUpRightIcon, CheckIcon, CloseIcon } from '../ui/icons';
 import { Snackbar } from '../ui/snackbar';
+import { useUsagePlace } from '../usage/usage-provider';
 import { usePlayer, usePlayerProgress } from './player';
 import { FAINT_ON_BRAND, SeekBar, Transport } from './transport';
 
@@ -33,6 +34,7 @@ export function Listener({
   const content = current?.content;
   const active = current && (status === 'playing' || status === 'loading');
   const ended = current && status === 'ended';
+  useUsagePlace(current?.fromFeed ?? fromFeed);
   const start = () => play(contentItemId, current?.fromFeed ?? fromFeed);
 
   // Opened by its address alone, with the item not in the player yet. Only

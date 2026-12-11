@@ -20,7 +20,12 @@ export type Claim = {
 export type Slot = 'reader' | 'viewer' | 'audio';
 const SLOTS: Slot[] = ['reader', 'viewer', 'audio'];
 
-export type Usage = { limitSec: number | undefined; usedSec: number };
+export type Usage = {
+  limitSec: number | undefined;
+  usedSec: number;
+  /** The limit pop-up is open: feed and reading time are not counted. */
+  popupOpen: boolean;
+};
 
 type Target = Claim | { surface: 'feed' };
 
@@ -78,7 +83,14 @@ export function createUsageClock({ send, now = Date.now }: ClockOptions) {
   let chain: Promise<void> = Promise.resolve();
   let server: { limitSec: number; usedSec: number } | undefined;
 
-  let snapshot: Usage = { limitSec: undefined, usedSec: 0 };
+  // Screens where the limit pop-up may open: the Feed tab, or an item opened
+  // from it.
+  const places = new Set<string>();
+  let open = false;
+  /** Counted seconds at which the pop-up returns after a choice. */
+  let remindAt: number | undefined;
+
+  let snapshot: Usage = { limitSec: undefined, usedSec: 0, popupOpen: false };
   const listeners = new Set<() => void>();
   const dayListeners = new Set<() => void>();
 
@@ -92,11 +104,29 @@ export function createUsageClock({ send, now = Date.now }: ClockOptions) {
     return total;
   };
 
+  /** Opens the pop-up when it is due, and cancels it when it no longer is. */
+  const evaluate = () => {
+    const limit = server?.limitSec;
+    const total = used();
+    if (limit === undefined || total < limit) {
+      open = false;
+      remindAt = undefined;
+    } else if (!open && places.size > 0 && total >= (remindAt ?? 0)) {
+      open = true;
+    }
+  };
+
   const publish = () => {
+    evaluate();
     const limitSec = server?.limitSec;
     const usedSec = used();
-    if (snapshot.limitSec === limitSec && snapshot.usedSec === usedSec) return;
-    snapshot = { limitSec, usedSec };
+    if (
+      snapshot.limitSec === limitSec &&
+      snapshot.usedSec === usedSec &&
+      snapshot.popupOpen === open
+    )
+      return;
+    snapshot = { limitSec, usedSec, popupOpen: open };
     listeners.forEach((l) => l());
   };
 
@@ -158,6 +188,8 @@ export function createUsageClock({ send, now = Date.now }: ClockOptions) {
   };
 
   const wanted = (): Target | undefined => {
+    // Under the pop-up only audio plays on.
+    if (open) return claims.audio;
     if (active) {
       for (const slot of SLOTS) if (claims[slot]) return claims[slot];
       return feedFocused ? { surface: 'feed' } : undefined;
@@ -201,9 +233,14 @@ export function createUsageClock({ send, now = Date.now }: ClockOptions) {
     const today = localDay(at);
     if (today !== day) {
       day = today;
+      // A new day starts over: the server's answer for it is read again.
+      server = undefined;
+      open = false;
+      remindAt = undefined;
       dayListeners.forEach((l) => l());
     }
 
+    evaluate();
     const target = wanted();
     if (!sameTarget(current?.target, target)) {
       finish();
@@ -227,6 +264,19 @@ export function createUsageClock({ send, now = Date.now }: ClockOptions) {
     },
     setFeedFocused(focused: boolean) {
       feedFocused = focused;
+      update();
+    },
+    /** Marks a screen where the limit pop-up may open, while `present`. */
+    setPlace(key: string, present: boolean) {
+      if (present) places.add(key);
+      else places.delete(key);
+      update();
+    },
+    /** A choice on the pop-up: it returns after `sec` more counted seconds. */
+    remind(sec: number) {
+      if (!open) return;
+      open = false;
+      remindAt = used() + sec;
       update();
     },
     setActive(isActive: boolean) {

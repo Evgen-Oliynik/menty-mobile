@@ -1,6 +1,7 @@
 import { useIsFocused } from 'expo-router';
 import {
   createContext,
+  useId,
   type ReactNode,
   useContext,
   useEffect,
@@ -14,14 +15,19 @@ import {
   useUsageControllerToday,
 } from '../api/generated/endpoints';
 import { usePlayer } from '../player/player';
+import { LimitPopup } from './limit-popup';
 import {
   type Claim,
   createUsageClock,
   type Slot,
+  type Usage,
   type UsageClock,
 } from './usage-clock';
 
 const UsageContext = createContext<UsageClock | null>(null);
+
+const IDLE: Usage = { limitSec: undefined, usedSec: 0, popupOpen: false };
+const idle = { subscribe: () => () => {}, getSnapshot: () => IDLE };
 
 /** Owns the app's one usage clock. Goes inside `PlayerProvider`. */
 export function UsageProvider({ children }: { children: ReactNode }) {
@@ -71,7 +77,12 @@ export function UsageProvider({ children }: { children: ReactNode }) {
     );
   }, [clock, audioId, audioFromFeed]);
 
-  return <UsageContext value={clock}>{children}</UsageContext>;
+  return (
+    <UsageContext value={clock}>
+      {children}
+      <LimitPopup />
+    </UsageContext>
+  );
 }
 
 /** The daily limit and today's time against it, in seconds. */
@@ -110,6 +121,51 @@ export function useFeedUsage() {
   useEffect(() => {
     if (!clock) return;
     clock.setFeedFocused(focused);
-    return () => clock.setFeedFocused(false);
+    clock.setPlace('feed', focused);
+    return () => {
+      clock.setFeedFocused(false);
+      clock.setPlace('feed', false);
+    };
   }, [clock, focused]);
+}
+
+/** Like `useUsage`, but nothing without a provider: for screens a spec renders alone. */
+function useUsageOrIdle() {
+  const clock = useContext(UsageContext) ?? idle;
+  return useSyncExternalStore(clock.subscribe, clock.getSnapshot);
+}
+
+/** Whole minutes of today's feed time left; undefined until the limit is known. */
+export function useMinutesLeft() {
+  const { limitSec, usedSec } = useUsageOrIdle();
+  if (limitSec === undefined) return undefined;
+  return Math.ceil(Math.max(limitSec - usedSec, 0) / 60);
+}
+
+/** The limit pop-up is open. */
+export function useLimitPopupOpen() {
+  return useUsageOrIdle().popupOpen;
+}
+
+/** Answers the pop-up: it returns after `sec` more counted seconds. */
+export function useRemind() {
+  const clock = useContext(UsageContext);
+  return (sec: number) => clock?.remind(sec);
+}
+
+/** The limit pop-up may open while this is mounted and `present`. */
+export function useUsagePlace(present: boolean) {
+  const clock = useContext(UsageContext);
+  const key = useId();
+  useEffect(() => {
+    if (!clock) return;
+    clock.setPlace(key, present);
+    return () => clock.setPlace(key, false);
+  }, [clock, key, present]);
+}
+
+/** The daily limit in whole minutes, as the pop-up names it. */
+export function useUsageLimitMinutes() {
+  const { limitSec } = useUsageOrIdle();
+  return Math.round((limitSec ?? 0) / 60);
 }

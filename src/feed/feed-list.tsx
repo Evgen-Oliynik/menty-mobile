@@ -24,6 +24,7 @@ import { CardDetails } from './card-details';
 import { CardMenu, MENU_HEIGHT } from './card-menu';
 import { FeedCard } from './feed-card';
 import { FeedEnd } from './feed-end';
+import { MinutesLeft } from './feed-header';
 import { type FeedFilter, feedFilters } from './filters';
 import { useSeenQueue } from './seen-queue';
 
@@ -177,15 +178,17 @@ export function FeedList({
       ListHeaderComponent={
         <View style={styles.header}>
           {header}
-          <Text
-            accessibilityRole="header"
+          <View
             onLayout={({ nativeEvent: { layout } }) => {
               titleBottom.current = layout.y + layout.height;
             }}
-            style={styles.title}
+            style={styles.titleRow}
           >
-            {t('feed.title')}
-          </Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              {t('feed.title')}
+            </Text>
+            <MinutesLeft />
+          </View>
           <SegmentedFilter
             options={feedFilters.map((value) => ({
               value,
@@ -256,6 +259,12 @@ const styles = StyleSheet.create({
   pinned: { position: 'absolute', top: theme.space.xs, left: 0, right: 0 },
   content: { paddingBottom: theme.space.xl },
   header: { gap: theme.space.md, marginBottom: theme.space.md },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: theme.space.sm,
+  },
   title: { ...theme.type.headingL, color: theme.color.text.primary },
   separator: { height: theme.space.md },
   empty: {

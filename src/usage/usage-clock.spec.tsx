@@ -5,6 +5,8 @@ import { AppState } from 'react-native';
 
 import type { HeartbeatRequest } from '../api/generated/model';
 import { http } from '../api/http';
+import { I18nextProvider } from 'react-i18next';
+import { i18n } from '../i18n';
 import { PlayerProvider } from '../player/player';
 import {
   type Claim,
@@ -283,7 +285,7 @@ describe('usedSec', () => {
     clock.setFeedFocused(true);
     await pass(4);
 
-    expect(clock.getSnapshot()).toEqual({ limitSec: 600, usedSec: 104 });
+    expect(clock.getSnapshot()).toMatchObject({ limitSec: 600, usedSec: 104 });
   });
 
   it('leaves out what was not opened from the feed', async () => {
@@ -322,9 +324,11 @@ describe('reading today from the server', () => {
   };
   const Providers = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <PlayerProvider>
-        <UsageProvider>{children}</UsageProvider>
-      </PlayerProvider>
+      <I18nextProvider i18n={i18n}>
+        <PlayerProvider>
+          <UsageProvider>{children}</UsageProvider>
+        </PlayerProvider>
+      </I18nextProvider>
     </QueryClientProvider>
   );
 
@@ -353,7 +357,11 @@ describe('reading today from the server', () => {
     await render(<Show />, { wrapper: Providers });
     await flush();
     expect(reads).toBe(1);
-    expect(shown).toEqual({ limitSec: 900, usedSec: 60 });
+    expect(shown).toEqual({
+      limitSec: 900,
+      usedSec: 60,
+      popupOpen: false,
+    });
 
     feedLimit = { limitSec: 900, usedSec: 90 };
     await act(async () => listener('background'));

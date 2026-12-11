@@ -1,11 +1,30 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  type TextStyle,
+  View,
+} from 'react-native';
 
 import { Avatar } from '../shell/avatar';
 import { formatShortFeedDate } from '../shell/feed-date';
 import { theme } from '../theme/tokens';
 import { BellIcon } from '../ui/icons';
+import { useMinutesLeft } from '../usage/usage-provider';
+
+/** "{n} min left", or "Time's up"; nothing until the limit is known. */
+export function MinutesLeft({ style }: { style?: TextStyle }) {
+  const { t } = useTranslation();
+  const left = useMinutesLeft();
+  if (left === undefined) return null;
+  return (
+    <Text style={[styles.left, style]}>
+      {left === 0 ? t('feed.timesUp') : t('feed.minutesLeft', { n: left })}
+    </Text>
+  );
+}
 
 /** The bell and the avatar. */
 export function HeaderActions() {
@@ -39,6 +58,7 @@ export function CollapsedHeader({ localDate }: { localDate: string }) {
   return (
     <View style={styles.pill}>
       <Text style={styles.date}>{formatShortFeedDate(localDate)}</Text>
+      <MinutesLeft />
       <HeaderActions />
     </View>
   );
@@ -58,5 +78,6 @@ const styles = StyleSheet.create({
     borderColor: theme.color.action.secondary,
     backgroundColor: theme.color.bg.surface,
   },
+  left: { ...theme.type.labelS, color: theme.color.text.secondary },
   date: { ...theme.type.labelS, color: theme.color.text.secondary },
 });

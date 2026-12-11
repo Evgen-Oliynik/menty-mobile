@@ -20,7 +20,7 @@ import {
 import type { ContentResponse } from '../api/generated/model';
 import { useSeenQueue } from '../feed/seen-queue';
 import { useTodayDone } from '../feed/today-done';
-import { useUsageClaim } from '../usage/usage-provider';
+import { useUsageClaim, useUsagePlace } from '../usage/usage-provider';
 import { useSaveSettings } from '../shell/use-save-settings';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
@@ -66,6 +66,7 @@ export function Reader({
     'reader',
     focused ? { surface: 'reader', contentItemId, fromFeed } : null,
   );
+  useUsagePlace(focused && fromFeed);
 
   const { card, done, toggle, failure, dismissFailure } =
     useTodayDone(contentItemId);

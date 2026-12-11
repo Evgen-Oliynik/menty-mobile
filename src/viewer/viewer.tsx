@@ -29,7 +29,11 @@ import { SAVE_EVERY_MS, usePlayer } from '../player/player';
 import { formatTime } from '../player/format-time';
 import { HEADER_HEIGHT, ReaderHeader } from '../reader/reader-header';
 import { Skeleton } from '../reader/reader';
-import { useUsageClaim } from '../usage/usage-provider';
+import {
+  useLimitPopupOpen,
+  useUsageClaim,
+  useUsagePlace,
+} from '../usage/usage-provider';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
 import { ArrowUpRightIcon, CheckIcon } from '../ui/icons';
@@ -99,6 +103,10 @@ export function Viewer({
     'viewer',
     running && visible ? { surface: 'viewer', contentItemId, fromFeed } : null,
   );
+  useUsagePlace(visible && fromFeed);
+  // The limit pop-up pauses the video, and it stays paused after the choice.
+  const limitOpen = useLimitPopupOpen();
+  if (limitOpen && wantsPlay) setWantsPlay(false);
   const [failed, setFailed] = useState(false);
   const visibleRef = useRef(visible);
   useEffect(() => {

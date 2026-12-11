@@ -1,7 +1,13 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useIsFocused } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutAnimation, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { feedControllerOpenOriginal } from '../api/generated/endpoints';
 
 import type { FeedCard as Card } from '../api/generated/model';
+import { usePlayer } from '../player/player';
 import { theme } from '../theme/tokens';
 import { SegmentedFilter } from '../ui/segmented-filter';
 import { Snackbar } from '../ui/snackbar';
@@ -30,7 +37,7 @@ type Snack = {
   /** Tells one message from the next, to restart its time. */
   key: number;
   message: string;
-  undo?: () => void;
+  action?: { label: string; onPress: () => void };
 };
 
 type FeedListProps = {
@@ -72,8 +79,8 @@ export function FeedList({
 
   const [snack, setSnack] = useState<Snack>();
   const snackKey = useRef(0);
-  const showSnack = (message: string, undo?: () => void) =>
-    setSnack({ key: ++snackKey.current, message, undo });
+  const showSnack = (message: string, action?: Snack['action']) =>
+    setSnack({ key: ++snackKey.current, message, action });
   const act = useCardActions({
     onListChange: () => {
       listRef.current?.prepareForLayoutAnimationRender();
@@ -83,7 +90,10 @@ export function FeedList({
   });
 
   const hide = (card: Card) => {
-    showSnack(t('feed.hidden'), () => act(card, 'hidden', false));
+    showSnack(t('feed.hidden'), {
+      label: t('feed.undo'),
+      onPress: () => act(card, 'hidden', false),
+    });
     act(card, 'hidden', true);
   };
   const toggleSaved = (card: Card) => act(card, 'saved', !card.saved);
@@ -94,6 +104,25 @@ export function FeedList({
     // log: nothing to undo or to tell if it fails.
     feedControllerOpenOriginal(card.contentItemId).catch(() => {});
   };
+
+  const { item: playerItem, status: playerStatus } = usePlayer();
+  // Playing a card is seeing it; a card that cannot play offers its original.
+  const onPlayback = useEffectEvent(() => {
+    const card = items.find(
+      (it) => it.contentItemId === playerItem?.contentItemId,
+    );
+    if (!card) return;
+    if (playerStatus === 'playing') seen([card]);
+    if (playerStatus === 'error') {
+      showSnack(t('feed.playError'), {
+        label: t('feed.menu.openOriginal'),
+        onPress: () => openOriginal(card),
+      });
+    }
+  });
+  useEffect(() => {
+    onPlayback();
+  }, [playerItem?.contentItemId, playerStatus]);
 
   const insets = useSafeAreaInsets();
   const height = useRef(Infinity);
@@ -195,7 +224,7 @@ export function FeedList({
         <Snackbar
           key={snack.key}
           message={snack.message}
-          action={snack.undo && { label: t('feed.undo'), onPress: snack.undo }}
+          action={snack.action}
           onDismiss={() => setSnack(undefined)}
         />
       )}

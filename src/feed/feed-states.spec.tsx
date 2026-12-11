@@ -10,6 +10,7 @@ import type { FeedCard } from '../api/generated/model';
 import { http } from '../api/http';
 import FeedTab from '../app/(tabs)/feed';
 import { i18n } from '../i18n';
+import { PlayerProvider } from '../player/player';
 
 jest.mock('../api/http', () => ({
   ...jest.requireActual('../api/http'),
@@ -25,7 +26,9 @@ let client: QueryClient;
 let appStateListeners: Set<(state: AppStateStatus) => void>;
 const Providers = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>
-    <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+    <I18nextProvider i18n={i18n}>
+      <PlayerProvider>{children}</PlayerProvider>
+    </I18nextProvider>
   </QueryClientProvider>
 );
 const Talk = () => <Text>talk tab</Text>;
@@ -45,6 +48,7 @@ const card: FeedCard = {
   imageUrl: null,
   lengthSec: 720,
   playerKind: 'reader',
+  positionSec: 0,
   position: 0,
   publishedAt: null,
   reason: 'Why r',

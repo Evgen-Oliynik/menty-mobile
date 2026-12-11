@@ -30,17 +30,24 @@ import type {
   FeedReadyResponse,
   FeedWaitingResponse,
   HealthResponse,
+  HeartbeatRequest,
+  LibraryResponse,
   MeResponse,
   OnboardingControllerSaveAnswerBody,
   OnboardingResponse,
   PlanResponse,
+  ProgressRequest,
   RefreshRequest,
   SeenRequest,
   SettingsResponse,
+  SourceResponse,
+  SourcesResponse,
   TokenPair,
   TopicResponse,
   UpdateMeRequest,
   UpdateSettingsRequest,
+  UpdateSourceRequest,
+  UsageTodayResponse,
 } from './model';
 
 import { http } from '../http';
@@ -455,6 +462,103 @@ export function useContentControllerGet<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getContentControllerSaveProgressUrl = (contentItemId: string) => {
+  return `/content/${contentItemId}/progress`;
+};
+
+export const contentControllerSaveProgress = async (
+  contentItemId: string,
+  progressRequest: ProgressRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getContentControllerSaveProgressUrl(contentItemId), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(progressRequest),
+  });
+};
+
+export const getContentControllerSaveProgressMutationKey = () =>
+  ['contentControllerSaveProgress'] as const;
+
+export const getContentControllerSaveProgressMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof contentControllerSaveProgress>>,
+    TError,
+    ContentControllerSaveProgressMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof contentControllerSaveProgress>>,
+  TError,
+  ContentControllerSaveProgressMutationVariables,
+  TContext
+> => {
+  const mutationKey = getContentControllerSaveProgressMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof contentControllerSaveProgress>>,
+    ContentControllerSaveProgressMutationVariables
+  > = (props) => {
+    const { contentItemId, data } = props ?? {};
+
+    return contentControllerSaveProgress(contentItemId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ContentControllerSaveProgressMutationResult = NonNullable<
+  Awaited<ReturnType<typeof contentControllerSaveProgress>>
+>;
+export type ContentControllerSaveProgressMutationBody = ProgressRequest;
+export type ContentControllerSaveProgressMutationError = ErrorResponse;
+export type ContentControllerSaveProgressMutationVariables = {
+  contentItemId: string;
+  data: ProgressRequest;
+};
+
+export const useContentControllerSaveProgress = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof contentControllerSaveProgress>>,
+      TError,
+      ContentControllerSaveProgressMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof contentControllerSaveProgress>>,
+  TError,
+  ContentControllerSaveProgressMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getContentControllerSaveProgressMutationOptions(options),
+    queryClient,
+  );
+};
 
 export const getFeedControllerTodayUrl = () => {
   return `/feed/today`;
@@ -1468,6 +1572,332 @@ export function useHealthControllerCheck<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getLibraryControllerListUrl = () => {
+  return `/library`;
+};
+
+export const libraryControllerList = async (
+  options?: Parameters<typeof http>[1],
+): Promise<LibraryResponse> => {
+  return http<LibraryResponse>(getLibraryControllerListUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getLibraryControllerListQueryKey = () => {
+  return [`/library`] as const;
+};
+
+export const getLibraryControllerListQueryOptions = <
+  TData = Awaited<ReturnType<typeof libraryControllerList>>,
+  TError = ErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof libraryControllerList>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getLibraryControllerListQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof libraryControllerList>>
+  > = ({ signal }) => libraryControllerList({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof libraryControllerList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type LibraryControllerListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof libraryControllerList>>
+>;
+export type LibraryControllerListQueryError = ErrorResponse;
+
+export function useLibraryControllerList<
+  TData = Awaited<ReturnType<typeof libraryControllerList>>,
+  TError = ErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof libraryControllerList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof libraryControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof libraryControllerList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useLibraryControllerList<
+  TData = Awaited<ReturnType<typeof libraryControllerList>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof libraryControllerList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof libraryControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof libraryControllerList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useLibraryControllerList<
+  TData = Awaited<ReturnType<typeof libraryControllerList>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof libraryControllerList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useLibraryControllerList<
+  TData = Awaited<ReturnType<typeof libraryControllerList>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof libraryControllerList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getLibraryControllerListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getLibraryControllerUnsaveUrl = (contentItemId: string) => {
+  return `/library/${contentItemId}`;
+};
+
+export const libraryControllerUnsave = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getLibraryControllerUnsaveUrl(contentItemId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getLibraryControllerUnsaveMutationKey = () =>
+  ['libraryControllerUnsave'] as const;
+
+export const getLibraryControllerUnsaveMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof libraryControllerUnsave>>,
+    TError,
+    LibraryControllerUnsaveMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof libraryControllerUnsave>>,
+  TError,
+  LibraryControllerUnsaveMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLibraryControllerUnsaveMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof libraryControllerUnsave>>,
+    LibraryControllerUnsaveMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return libraryControllerUnsave(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LibraryControllerUnsaveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof libraryControllerUnsave>>
+>;
+
+export type LibraryControllerUnsaveMutationError = ErrorResponse;
+export type LibraryControllerUnsaveMutationVariables = {
+  contentItemId: string;
+};
+
+export const useLibraryControllerUnsave = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof libraryControllerUnsave>>,
+      TError,
+      LibraryControllerUnsaveMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof libraryControllerUnsave>>,
+  TError,
+  LibraryControllerUnsaveMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getLibraryControllerUnsaveMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getLibraryControllerSaveUrl = (contentItemId: string) => {
+  return `/library/${contentItemId}`;
+};
+
+export const libraryControllerSave = async (
+  contentItemId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getLibraryControllerSaveUrl(contentItemId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getLibraryControllerSaveMutationKey = () =>
+  ['libraryControllerSave'] as const;
+
+export const getLibraryControllerSaveMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof libraryControllerSave>>,
+    TError,
+    LibraryControllerSaveMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof libraryControllerSave>>,
+  TError,
+  LibraryControllerSaveMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLibraryControllerSaveMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof libraryControllerSave>>,
+    LibraryControllerSaveMutationVariables
+  > = (props) => {
+    const { contentItemId } = props ?? {};
+
+    return libraryControllerSave(contentItemId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LibraryControllerSaveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof libraryControllerSave>>
+>;
+
+export type LibraryControllerSaveMutationError = ErrorResponse;
+export type LibraryControllerSaveMutationVariables = { contentItemId: string };
+
+export const useLibraryControllerSave = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof libraryControllerSave>>,
+      TError,
+      LibraryControllerSaveMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof libraryControllerSave>>,
+  TError,
+  LibraryControllerSaveMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getLibraryControllerSaveMutationOptions(options),
+    queryClient,
+  );
+};
+
 export const getMeControllerGetUrl = () => {
   return `/me`;
 };
@@ -2451,6 +2881,251 @@ export const useSettingsControllerUpdate = <
   );
 };
 
+export const getSourcesControllerListUrl = () => {
+  return `/sources`;
+};
+
+export const sourcesControllerList = async (
+  options?: Parameters<typeof http>[1],
+): Promise<SourcesResponse> => {
+  return http<SourcesResponse>(getSourcesControllerListUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getSourcesControllerListQueryKey = () => {
+  return [`/sources`] as const;
+};
+
+export const getSourcesControllerListQueryOptions = <
+  TData = Awaited<ReturnType<typeof sourcesControllerList>>,
+  TError = ErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof sourcesControllerList>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSourcesControllerListQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sourcesControllerList>>
+  > = ({ signal }) => sourcesControllerList({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof sourcesControllerList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SourcesControllerListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sourcesControllerList>>
+>;
+export type SourcesControllerListQueryError = ErrorResponse;
+
+export function useSourcesControllerList<
+  TData = Awaited<ReturnType<typeof sourcesControllerList>>,
+  TError = ErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sourcesControllerList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sourcesControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof sourcesControllerList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useSourcesControllerList<
+  TData = Awaited<ReturnType<typeof sourcesControllerList>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sourcesControllerList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sourcesControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof sourcesControllerList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useSourcesControllerList<
+  TData = Awaited<ReturnType<typeof sourcesControllerList>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sourcesControllerList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useSourcesControllerList<
+  TData = Awaited<ReturnType<typeof sourcesControllerList>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sourcesControllerList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getSourcesControllerListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getSourcesControllerUpdateUrl = (key: string) => {
+  return `/sources/${key}`;
+};
+
+export const sourcesControllerUpdate = async (
+  key: string,
+  updateSourceRequest: UpdateSourceRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<SourceResponse> => {
+  return http<SourceResponse>(getSourcesControllerUpdateUrl(key), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(updateSourceRequest),
+  });
+};
+
+export const getSourcesControllerUpdateMutationKey = () =>
+  ['sourcesControllerUpdate'] as const;
+
+export const getSourcesControllerUpdateMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sourcesControllerUpdate>>,
+    TError,
+    SourcesControllerUpdateMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sourcesControllerUpdate>>,
+  TError,
+  SourcesControllerUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSourcesControllerUpdateMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sourcesControllerUpdate>>,
+    SourcesControllerUpdateMutationVariables
+  > = (props) => {
+    const { key, data } = props ?? {};
+
+    return sourcesControllerUpdate(key, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SourcesControllerUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sourcesControllerUpdate>>
+>;
+export type SourcesControllerUpdateMutationBody = UpdateSourceRequest;
+export type SourcesControllerUpdateMutationError = ErrorResponse;
+export type SourcesControllerUpdateMutationVariables = {
+  key: string;
+  data: UpdateSourceRequest;
+};
+
+export const useSourcesControllerUpdate = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sourcesControllerUpdate>>,
+      TError,
+      SourcesControllerUpdateMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof sourcesControllerUpdate>>,
+  TError,
+  SourcesControllerUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getSourcesControllerUpdateMutationOptions(options),
+    queryClient,
+  );
+};
+
 export const getTopicsControllerListUrl = () => {
   return `/topics`;
 };
@@ -2590,6 +3265,249 @@ export function useTopicsControllerList<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getTopicsControllerListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getUsageControllerHeartbeatUrl = () => {
+  return `/usage/heartbeat`;
+};
+
+export const usageControllerHeartbeat = async (
+  heartbeatRequest: HeartbeatRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<UsageTodayResponse> => {
+  return http<UsageTodayResponse>(getUsageControllerHeartbeatUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(heartbeatRequest),
+  });
+};
+
+export const getUsageControllerHeartbeatMutationKey = () =>
+  ['usageControllerHeartbeat'] as const;
+
+export const getUsageControllerHeartbeatMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof usageControllerHeartbeat>>,
+    TError,
+    UsageControllerHeartbeatMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof usageControllerHeartbeat>>,
+  TError,
+  UsageControllerHeartbeatMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUsageControllerHeartbeatMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof usageControllerHeartbeat>>,
+    UsageControllerHeartbeatMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return usageControllerHeartbeat(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UsageControllerHeartbeatMutationResult = NonNullable<
+  Awaited<ReturnType<typeof usageControllerHeartbeat>>
+>;
+export type UsageControllerHeartbeatMutationBody = HeartbeatRequest;
+export type UsageControllerHeartbeatMutationError = ErrorResponse;
+export type UsageControllerHeartbeatMutationVariables = {
+  data: HeartbeatRequest;
+};
+
+export const useUsageControllerHeartbeat = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof usageControllerHeartbeat>>,
+      TError,
+      UsageControllerHeartbeatMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof usageControllerHeartbeat>>,
+  TError,
+  UsageControllerHeartbeatMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUsageControllerHeartbeatMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getUsageControllerTodayUrl = () => {
+  return `/usage/today`;
+};
+
+export const usageControllerToday = async (
+  options?: Parameters<typeof http>[1],
+): Promise<UsageTodayResponse> => {
+  return http<UsageTodayResponse>(getUsageControllerTodayUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getUsageControllerTodayQueryKey = () => {
+  return [`/usage/today`] as const;
+};
+
+export const getUsageControllerTodayQueryOptions = <
+  TData = Awaited<ReturnType<typeof usageControllerToday>>,
+  TError = ErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof usageControllerToday>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getUsageControllerTodayQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof usageControllerToday>>
+  > = ({ signal }) => usageControllerToday({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof usageControllerToday>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type UsageControllerTodayQueryResult = NonNullable<
+  Awaited<ReturnType<typeof usageControllerToday>>
+>;
+export type UsageControllerTodayQueryError = ErrorResponse;
+
+export function useUsageControllerToday<
+  TData = Awaited<ReturnType<typeof usageControllerToday>>,
+  TError = ErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof usageControllerToday>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usageControllerToday>>,
+          TError,
+          Awaited<ReturnType<typeof usageControllerToday>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useUsageControllerToday<
+  TData = Awaited<ReturnType<typeof usageControllerToday>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof usageControllerToday>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usageControllerToday>>,
+          TError,
+          Awaited<ReturnType<typeof usageControllerToday>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useUsageControllerToday<
+  TData = Awaited<ReturnType<typeof usageControllerToday>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof usageControllerToday>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useUsageControllerToday<
+  TData = Awaited<ReturnType<typeof usageControllerToday>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof usageControllerToday>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getUsageControllerTodayQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

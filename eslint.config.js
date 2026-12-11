@@ -10,7 +10,7 @@ module.exports = defineConfig([
   expo,
   prettier,
   {
-    files: ['**/*.spec.{js,ts,tsx}'],
+    files: ['**/*.spec.{js,ts,tsx}', '__mocks__/**'],
     languageOptions: { globals: globals.jest },
   },
   {

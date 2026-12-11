@@ -9,6 +9,7 @@ import { I18nextProvider } from 'react-i18next';
 import { onSessionReplaced } from '../api/http';
 import { useBootstrap } from '../api/bootstrap';
 import { i18n } from '../i18n';
+import { PlayerProvider } from '../player/player';
 import { fonts } from '../theme/fonts';
 import { theme } from '../theme/tokens';
 import { Splash } from '../ui/splash';
@@ -73,7 +74,9 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <App />
+      <PlayerProvider>
+        <App />
+      </PlayerProvider>
     </QueryClientProvider>
   );
 }

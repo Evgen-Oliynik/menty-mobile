@@ -15,6 +15,7 @@ import {
   PlayIcon,
 } from '../ui/icons';
 import { SourceChip } from '../ui/source-chip';
+import { ListenPlayer } from './listen-player';
 
 const formatIcons = {
   read: BookIcon,
@@ -42,6 +43,8 @@ export function FeedCard({
   const router = useRouter();
 
   const open = () => {
+    // Listen plays in place, by its button.
+    if (card.format === 'listen') return;
     if (card.format === 'read') {
       router.push({
         pathname: '/reader/[contentItemId]',
@@ -93,7 +96,7 @@ export function FeedCard({
       <PlayIcon color={theme.color.icon.onBrand} size={22} />
     </Pressable>
   );
-  // Listen has a square artwork beside the play button; the others a 16:9 cover.
+  // Listen has a square artwork beside its player; the others a 16:9 cover.
   const cover = card.format !== 'listen' && card.imageUrl;
 
   return (
@@ -119,17 +122,9 @@ export function FeedCard({
 
       <View style={styles.body}>
         <View testID="card-content" style={[styles.content, dimmed]}>
-          {!cover && card.format !== 'read' && (
-            <View style={styles.player}>
-              {card.format === 'listen' && card.imageUrl && (
-                <Image
-                  testID="artwork"
-                  source={{ uri: card.imageUrl }}
-                  style={styles.artwork}
-                />
-              )}
-              {playButton}
-            </View>
+          {card.format === 'listen' && <ListenPlayer card={card} />}
+          {card.format === 'watch' && !cover && (
+            <View style={styles.player}>{playButton}</View>
           )}
           <View style={styles.meta}>
             <FormatIcon color={theme.color.icon.secondary} size={14} />
@@ -137,7 +132,11 @@ export function FeedCard({
               {meta}
             </Text>
           </View>
-          <Text accessibilityRole="link" onPress={open} style={styles.title}>
+          <Text
+            accessibilityRole={card.format === 'listen' ? undefined : 'link'}
+            onPress={open}
+            style={styles.title}
+          >
             {card.title}
           </Text>
           <View style={styles.why}>
@@ -227,7 +226,6 @@ const styles = StyleSheet.create({
   content: { gap: theme.space.sm },
   dimmed: { opacity: 0.5 },
   player: { flexDirection: 'row', alignItems: 'center', gap: theme.space.md },
-  artwork: { width: 104, height: 104, borderRadius: theme.radius.sm },
   play: {
     width: 48,
     height: 48,

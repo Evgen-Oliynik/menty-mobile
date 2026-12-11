@@ -12,6 +12,7 @@ import { ApiError, http } from '../api/http';
 import TabsLayout from '../app/(tabs)/_layout';
 import FeedTab from '../app/(tabs)/feed';
 import { i18n } from '../i18n';
+import { PlayerProvider } from '../player/player';
 
 jest.mock('../api/http', () => ({
   ...jest.requireActual('../api/http'),
@@ -31,7 +32,9 @@ let client: QueryClient;
 let appStateListeners: Set<(state: AppStateStatus) => void>;
 const Providers = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>
-    <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+    <I18nextProvider i18n={i18n}>
+      <PlayerProvider>{children}</PlayerProvider>
+    </I18nextProvider>
   </QueryClientProvider>
 );
 
@@ -44,6 +47,7 @@ const card = (id: string, rest: Partial<FeedCard> = {}): FeedCard => ({
   imageUrl: null,
   lengthSec: 720,
   playerKind: 'reader',
+  positionSec: 0,
   position: 0,
   publishedAt: '2026-10-09T12:00:00.000Z',
   reason: `Why ${id}`,

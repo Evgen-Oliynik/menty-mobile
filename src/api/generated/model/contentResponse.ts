@@ -4,6 +4,9 @@
  * Menty API
  * OpenAPI spec version: 1.0
  */
+import type { AudioPlayback } from './audioPlayback';
+import type { ContentResponseFormat } from './contentResponseFormat';
+import type { ContentResponsePlayerKind } from './contentResponsePlayerKind';
 import type { FeedAuthor } from './feedAuthor';
 import type { FeedSource } from './feedSource';
 import type { ReaderHeadingBlock } from './readerHeadingBlock';
@@ -11,6 +14,7 @@ import type { ReaderImageBlock } from './readerImageBlock';
 import type { ReaderListBlock } from './readerListBlock';
 import type { ReaderParagraphBlock } from './readerParagraphBlock';
 import type { ReaderQuoteBlock } from './readerQuoteBlock';
+import type { YoutubePlayback } from './youtubePlayback';
 
 export interface ContentResponse {
   /** @nullable */
@@ -24,6 +28,7 @@ export interface ContentResponse {
   )[];
   canonicalUrl: string;
   contentItemId: string;
+  format: ContentResponseFormat;
   /** `blocks` are the whole article, not just its excerpt */
   fullText: boolean;
   /** @nullable */
@@ -33,6 +38,11 @@ export interface ContentResponse {
    * @nullable
    */
   lengthSec: number | null;
+  /** What a player needs; `null` where there is nothing to play */
+  playback: YoutubePlayback | AudioPlayback | null;
+  playerKind: ContentResponsePlayerKind;
+  /** Where to continue playing from, in seconds; 0 at the start */
+  positionSec: number;
   /** @nullable */
   publishedAt: string | null;
   source: FeedSource;

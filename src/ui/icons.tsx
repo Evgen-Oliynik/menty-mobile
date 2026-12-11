@@ -64,6 +64,7 @@ export const BookIcon = strokeIcon(
   'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3Z',
 );
 export const PlayIcon = strokeIcon('M7 4v16l13-8Z');
+export const PauseIcon = strokeIcon('M8 5v14M16 5v14');
 export const InfoIcon = strokeIcon(
   'M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
 );

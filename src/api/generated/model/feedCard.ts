@@ -29,6 +29,8 @@ export interface FeedCard {
   playerKind: FeedCardPlayerKind;
   /** 0-based */
   position: number;
+  /** Where to continue playing from, in seconds; 0 at the start */
+  positionSec: number;
   /** @nullable */
   publishedAt: string | null;
   /** "Why this" */

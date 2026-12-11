@@ -11,6 +11,7 @@ import type { FeedCard } from '../api/generated/model';
 import { http } from '../api/http';
 import FeedTab from '../app/(tabs)/feed';
 import { i18n } from '../i18n';
+import { PlayerProvider } from '../player/player';
 
 jest.mock('../api/http', () => ({
   ...jest.requireActual('../api/http'),
@@ -21,15 +22,22 @@ jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageTag: 'en-GB', languageCode: 'en' }],
 }));
 
+// By hand too: without it `requireMock` gives a copy the app does not use.
+jest.mock('expo-audio');
+
 jest.mock('expo-web-browser', () => ({
   openBrowserAsync: jest.fn(() => Promise.resolve({ type: 'dismiss' })),
 }));
 
 const openBrowser = jest.mocked(WebBrowser.openBrowserAsync);
+const { player: native } =
+  jest.requireMock<typeof import('../../__mocks__/expo-audio')>('expo-audio');
 let client: QueryClient;
 const Providers = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>
-    <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+    <I18nextProvider i18n={i18n}>
+      <PlayerProvider>{children}</PlayerProvider>
+    </I18nextProvider>
   </QueryClientProvider>
 );
 const Reader = () => {
@@ -50,6 +58,7 @@ const card = (
   imageUrl: `https://example.com/${id}.jpg`,
   lengthSec: 720,
   playerKind: 'reader',
+  positionSec: 0,
   position: 0,
   publishedAt: null,
   reason: `Why ${id}`,
@@ -90,6 +99,8 @@ beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   jest.mocked(http).mockReset();
   openBrowser.mockClear();
+  jest.clearAllMocks();
+  native.replace(null);
   jest.useFakeTimers({ now: new Date('2026-10-16T18:00:00.000Z') });
 });
 afterEach(() => client.clear());
@@ -132,27 +143,18 @@ describe('a ready feed', () => {
     expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
   });
 
-  it.each([
-    ['Watch', watch, 'cover'],
-    ['Listen', listen, 'artwork'],
-  ])(
-    'shows a %s card, which opens the original',
-    async (label, item, image) => {
-      await open([item]);
-      const id = item.contentItemId;
-      expect(
-        screen.getByText(`${label} · 12 min · Author of ${id}`),
-      ).toBeTruthy();
-      expect(screen.getByTestId(image)).toBeTruthy();
+  it('shows a Watch card, which opens the original', async () => {
+    await open([watch]);
+    expect(screen.getByText('Watch · 12 min · Author of w')).toBeTruthy();
+    expect(screen.getByTestId('cover')).toBeTruthy();
 
-      await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
-      await fireEvent.press(screen.getByText(`Title ${id}`));
-      expect(openBrowser.mock.calls).toEqual([
-        [item.canonicalUrl],
-        [item.canonicalUrl],
-      ]);
-    },
-  );
+    await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
+    await fireEvent.press(screen.getByText('Title w'));
+    expect(openBrowser.mock.calls).toEqual([
+      [watch.canonicalUrl],
+      [watch.canonicalUrl],
+    ]);
+  });
 
   it('says the format alone when the length is unknown', async () => {
     await open([card('r', 'read', { lengthSec: null, author: null })]);
@@ -196,5 +198,108 @@ describe('a ready feed', () => {
 
     await filter('Watch');
     expect(screen.getByText('Nothing to watch today.')).toBeTruthy();
+  });
+});
+
+describe('a Listen card', () => {
+  const settle = () => act(() => jest.advanceTimersByTimeAsync(1000));
+  const press = async (name: string) => {
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await settle();
+  };
+  const report = async (state: Partial<typeof native>) => {
+    await act(async () => {
+      Object.assign(native, state);
+      native.emit();
+    });
+    await settle();
+  };
+
+  /** The feed, and `l` behind it with `playback` to give. */
+  async function openListen(
+    items: FeedCard[],
+    playback: object | null = {
+      type: 'audio',
+      audioUrl: 'https://example.com/l.mp3',
+      mime: 'audio/mpeg',
+    },
+  ) {
+    await open(items);
+    jest.mocked(http).mockImplementation(async (url) =>
+      url === '/content/l'
+        ? {
+            contentItemId: 'l',
+            title: 'Title l',
+            source: listen.source,
+            imageUrl: listen.imageUrl,
+            lengthSec: 720,
+            positionSec: items[0].positionSec,
+            playback,
+          }
+        : undefined,
+    );
+  }
+
+  const seenIds = () =>
+    jest
+      .mocked(http)
+      .mock.calls.filter(([url]) => url === '/feed/today/seen')
+      .flatMap(([, init]) => JSON.parse(init!.body as string).contentItemIds);
+
+  it('shows the length alone before the first play', async () => {
+    await open([listen]);
+    expect(screen.getByText('Listen · 12 min · Author of l')).toBeTruthy();
+    expect(screen.getByTestId('artwork')).toBeTruthy();
+    expect(screen.getByText('12:00')).toBeTruthy();
+  });
+
+  it('shows where a card that is not playing stopped', async () => {
+    await open([card('l', 'listen', { positionSec: 220 })]);
+    expect(screen.getByText('3:40 / 12:00')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+  });
+
+  it('plays and pauses in place', async () => {
+    await openListen([card('l', 'listen', { positionSec: 220 })]);
+
+    await press('Play');
+    await report({ isLoaded: true, duration: 720 });
+    expect(native.play).toHaveBeenCalled();
+    await report({ currentTime: 225 });
+    expect(screen.getByText('3:45 / 12:00')).toBeTruthy();
+    expect(screen.getByRole('progressbar')).toHaveAccessibilityValue({
+      now: 225,
+      max: 720,
+    });
+
+    await press('Pause');
+    expect(native.playing).toBe(false);
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+    expect(screen.getByText('3:45 / 12:00')).toBeTruthy();
+    expect(openBrowser).not.toHaveBeenCalled();
+  });
+
+  it('does not open the browser from the card itself', async () => {
+    await open([listen]);
+    await fireEvent.press(screen.getByText('Title l'));
+    expect(openBrowser).not.toHaveBeenCalled();
+  });
+
+  it('is seen once it plays', async () => {
+    await openListen([listen]);
+    await press('Play');
+    await report({ isLoaded: true, duration: 720 });
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    expect(seenIds()).toContain('l');
+  });
+
+  it('offers the original of an item that cannot play', async () => {
+    await openListen([listen], null);
+    await press('Play');
+    expect(screen.getByText("Couldn't play this.")).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+
+    await press('Open original');
+    expect(openBrowser).toHaveBeenCalledWith(listen.canonicalUrl);
   });
 });

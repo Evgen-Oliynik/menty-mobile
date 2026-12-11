@@ -2,7 +2,10 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useSourcesControllerList } from '../api/generated/endpoints';
+import {
+  useLibraryControllerList,
+  useSourcesControllerList,
+} from '../api/generated/endpoints';
 import { Avatar } from '../shell/avatar';
 import { ScreenHeader } from '../shell/screen-header';
 import { theme } from '../theme/tokens';
@@ -36,6 +39,7 @@ export default function Profile() {
   const { t } = useTranslation();
   const router = useRouter();
   const { data } = useSourcesControllerList();
+  const library = useLibraryControllerList().data?.items.length;
   const on = data?.sources.filter((source) => source.enabled).length;
 
   return (
@@ -44,8 +48,16 @@ export default function Profile() {
       <View style={styles.avatar}>
         <Avatar size={96} />
       </View>
-      {/* The Library row goes above these. */}
       <View style={styles.card}>
+        <Row
+          label={t('profile.library')}
+          value={
+            library === undefined
+              ? undefined
+              : t('profile.librarySaved', { count: library })
+          }
+          onPress={() => router.push('/library')}
+        />
         <Row
           label={t('profile.sources')}
           value={

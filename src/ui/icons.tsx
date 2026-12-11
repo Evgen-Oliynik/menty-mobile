@@ -68,6 +68,9 @@ export const PauseIcon = strokeIcon('M8 5v14M16 5v14');
 export const InfoIcon = strokeIcon(
   'M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
 );
+export const SearchIcon = strokeIcon(
+  'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3',
+);
 export const CloseIcon = strokeIcon('M18 6 6 18M6 6l12 12');
 
 /** A filled scalloped badge with a check cut into it in `checkColor`. */

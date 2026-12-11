@@ -286,7 +286,21 @@
     "title": "Profile",
     "sources": "Sources",
     "sourcesOn": "{{count}} on",
+    "library": "Library",
+    "librarySaved": "{{count}} saved",
     "settings": "Settings"
+  },
+  "library": {
+    "title": "Library",
+    "search": "Search",
+    "none": "Nothing found.",
+    "empty": "Nothing saved yet. Tap the bookmark on a post to keep it here.",
+    "removed": "Removed from your library.",
+    "undo": "Undo",
+    "unsave": "Remove from library",
+    "error": "That didn't work. Your change was undone.",
+    "loadError": "Your library didn't load.",
+    "retry": "Retry"
   },
   "sources": {
     "title": "Sources",

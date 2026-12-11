@@ -46,9 +46,11 @@ async function open() {
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   request.mockReset();
-  request.mockResolvedValue({
-    sources: [source('a', true), source('b', false), source('c', true)],
-  });
+  request.mockImplementation(async (url: string) =>
+    url === '/library'
+      ? { items: [{}, {}, {}] }
+      : { sources: [source('a', true), source('b', false), source('c', true)] },
+  );
 });
 afterEach(() => client.clear());
 
@@ -57,6 +59,9 @@ describe('Profile', () => {
     await open();
     expect(screen.getByRole('header', { name: 'Profile' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sources, 2 on' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Library, 3 saved' }),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
     expect(screen.queryByText('Subscription')).toBeNull();
     expect(screen.queryByText('Notifications')).toBeNull();

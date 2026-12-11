@@ -9,6 +9,7 @@ import {
   feedControllerUnmarkDone,
   feedControllerUnsave,
   getFeedControllerTodayQueryKey,
+  getLibraryControllerListQueryKey,
 } from '../api/generated/endpoints';
 import type { FeedCard } from '../api/generated/model';
 
@@ -99,6 +100,11 @@ export function useCardActions({ onListChange, onError }: Callbacks) {
       onError,
       onSettled: () => {
         // This one still counts: more means a later request has its say.
+        if (flag === 'saved') {
+          void client.invalidateQueries({
+            queryKey: getLibraryControllerListQueryKey(),
+          });
+        }
         if (client.isMutating({ mutationKey, exact: true }) > 1) return;
         const last = confirmed.get(id);
         confirmed.delete(id);

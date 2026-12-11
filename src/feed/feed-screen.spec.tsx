@@ -45,6 +45,11 @@ const Reader = () => {
   return <Text>{`reader ${contentItemId}`}</Text>;
 };
 
+const Viewer = () => {
+  const { contentItemId } = useLocalSearchParams<{ contentItemId: string }>();
+  return <Text>{`viewer ${contentItemId}`}</Text>;
+};
+
 const Listener = () => {
   const { contentItemId } = useLocalSearchParams<{ contentItemId: string }>();
   return <Text>{`listener ${contentItemId}`}</Text>;
@@ -93,6 +98,7 @@ async function open(items: FeedCard[]) {
       '(tabs)/feed': FeedTab,
       'reader/[contentItemId]': Reader,
       'listener/[contentItemId]': Listener,
+      'viewer/[contentItemId]': Viewer,
     },
     { initialUrl: '/feed', wrapper: Providers },
   );
@@ -152,17 +158,15 @@ describe('a ready feed', () => {
     expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
   });
 
-  it('shows a Watch card, which opens the original', async () => {
+  it('shows a Watch card, whose title and Play open the Viewer', async () => {
     await open([watch]);
     expect(screen.getByText('Watch · 12 min · Author of w')).toBeTruthy();
     expect(screen.getByTestId('cover')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
-    await fireEvent.press(screen.getByText('Title w'));
-    expect(openBrowser.mock.calls).toEqual([
-      [watch.canonicalUrl],
-      [watch.canonicalUrl],
-    ]);
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    expect(screen.getByText('viewer w')).toBeTruthy();
+    expect(openBrowser).not.toHaveBeenCalled();
   });
 
   it('says the format alone when the length is unknown', async () => {

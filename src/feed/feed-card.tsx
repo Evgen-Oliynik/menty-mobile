@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -60,8 +59,10 @@ export function FeedCard({
       });
       return;
     }
-    // It rejects when a browser is already open: there is nothing to do then.
-    WebBrowser.openBrowserAsync(card.canonicalUrl).catch(() => {});
+    router.push({
+      pathname: '/viewer/[contentItemId]',
+      params: { contentItemId: card.contentItemId },
+    });
   };
 
   const done = card.state === 'done';

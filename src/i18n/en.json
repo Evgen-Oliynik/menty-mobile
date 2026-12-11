@@ -229,6 +229,13 @@
     "forwardLabel": "Forward 15 seconds",
     "ended": "That's the whole episode."
   },
+  "viewer": {
+    "ended": "That's the whole video.",
+    "openOriginal": "Open original on YouTube",
+    "error": "This video can't play here.",
+    "watchOnYoutube": "Watch on YouTube",
+    "player": "Video player"
+  },
   "reader": {
     "back": "Back",
     "progress": "Reading progress",

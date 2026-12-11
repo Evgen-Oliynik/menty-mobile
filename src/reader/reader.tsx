@@ -265,7 +265,8 @@ function Byline({
   );
 }
 
-function Skeleton() {
+/** What the article's request shows while it is under way. */
+export function Skeleton() {
   const { t } = useTranslation();
 
   return (

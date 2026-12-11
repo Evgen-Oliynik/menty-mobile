@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile
 
 Copy `.env.example` to `.env` and start [menty-api](../menty-api). `EXPO_PUBLIC_API_URL` is where the app looks for it.
 
-The app runs in [Expo Go](https://expo.dev/go) while it has no custom native code.
+Most of the app runs in [Expo Go](https://expo.dev/go). Background audio and the lock-screen controls need a development build (`npx expo run:ios` / `run:android`). The steps, and a checklist for checking the player by hand, are in [Running the app by hand](../docs/on-demand/testing.md#running-the-app-by-hand).
 
 ### iOS simulator (macOS)
 

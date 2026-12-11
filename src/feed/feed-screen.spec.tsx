@@ -125,7 +125,7 @@ describe('a ready feed', () => {
     await open([read]);
     expect(screen.getByText('Friday 16 October')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Profile' })).toBeTruthy();
     expect(screen.getByRole('header', { name: "Today's feed" })).toBeTruthy();
     for (const name of ['All', 'Read', 'Watch', 'Listen']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();

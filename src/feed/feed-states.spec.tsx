@@ -224,7 +224,7 @@ it('collapses the header once the title has scrolled away', async () => {
   await scrollTo(120);
   expect(screen.getByText('Fri, 16 Oct')).toBeTruthy();
   // The header's own, and the pill's.
-  expect(screen.getAllByRole('button', { name: 'Settings' })).toHaveLength(2);
+  expect(screen.getAllByRole('button', { name: 'Profile' })).toHaveLength(2);
 
   await scrollTo(0);
   expect(screen.queryByText('Fri, 16 Oct')).toBeNull();

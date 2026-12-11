@@ -43,9 +43,9 @@ export function HeaderActions() {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('feed.settings')}
+        accessibilityLabel={t('feed.profile')}
         hitSlop={theme.space.xs}
-        onPress={() => router.push('/settings')}
+        onPress={() => router.push('/profile')}
       >
         <Avatar />
       </Pressable>

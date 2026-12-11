@@ -164,7 +164,8 @@
   },
   "feed": {
     "notifications": "Notifications",
-    "settings": "Settings",
+    "profile": "Profile",
+    "sourcesChanged": "Your feed will update in a couple of minutes.",
     "arrivesIn": "In {{hours}} h {{minutes}} min",
     "arrives": "Your feed arrives at {{time}}.",
     "nothing": "Until then, there's nothing to scroll here. That's the point.",
@@ -279,6 +280,19 @@
   },
   "gate": {
     "loadError": "Couldn't connect. Try again.",
+    "retry": "Try again"
+  },
+  "profile": {
+    "title": "Profile",
+    "sources": "Sources",
+    "sourcesOn": "{{count}} on",
+    "settings": "Settings"
+  },
+  "sources": {
+    "title": "Sources",
+    "intro": "Where your feed can pick from. We show single public posts and open the original. We never connect to your accounts.",
+    "saveError": "Couldn't save. Your change was undone.",
+    "loadError": "Couldn't load your sources. Try again.",
     "retry": "Try again"
   },
   "settings": {

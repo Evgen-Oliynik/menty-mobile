@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -26,6 +26,8 @@ import {
 } from '../../feed/feed-states';
 import { timeUntil, useMinuteClock } from '../../shell/countdown';
 import { formatFeedDate, localDay } from '../../shell/feed-date';
+import { clearFeedNotice, useFeedNotice } from '../../sources/sources-change';
+import { Snackbar } from '../../ui/snackbar';
 import { useFeedUsage } from '../../usage/usage-provider';
 import { theme } from '../../theme/tokens';
 import { ClockIcon } from '../../ui/icons';
@@ -49,6 +51,17 @@ function isOutdated(feed: Feed, now: number) {
   if (feed.status === 'building') return false;
   return (
     feed.localDate !== localDay(now) || Date.parse(nextDelivery(feed)!) <= now
+  );
+}
+
+/** After a change in Sources: said once, when the Feed is back in view. */
+function SourcesNotice() {
+  const { t } = useTranslation();
+  const notice = useFeedNotice();
+  const focused = useIsFocused();
+  if (!notice || !focused) return null;
+  return (
+    <Snackbar message={t('feed.sourcesChanged')} onDismiss={clearFeedNotice} />
   );
 }
 
@@ -115,6 +128,7 @@ export default function FeedTab() {
           items={data.items}
           nextDeliversAt={data.nextDeliversAt}
         />
+        <SourcesNotice />
       </Screen>
     );
   }
@@ -153,6 +167,7 @@ export default function FeedTab() {
     <Screen edges={['top']}>
       {header}
       {body}
+      <SourcesNotice />
     </Screen>
   );
 }

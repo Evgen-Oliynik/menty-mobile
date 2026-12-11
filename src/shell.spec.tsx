@@ -13,6 +13,7 @@ import FeedTab from './app/(tabs)/feed';
 import TabsLayout from './app/(tabs)/_layout';
 import PulseTab from './app/(tabs)/pulse';
 import TalkTab from './app/(tabs)/talk';
+import Profile from './app/profile';
 import Settings from './app/settings';
 import { i18n } from './i18n';
 import { PlayerProvider } from './player/player';
@@ -56,6 +57,7 @@ function serverSays(
       if (feedError) throw feedError;
       return feed;
     }
+    if (url === '/sources') return { sources: [] };
     throw new Error(`unexpected ${url}`);
   });
 }
@@ -72,6 +74,7 @@ async function open(url = '/') {
       index: Gate,
       intro: Intro,
       'quiz/[key]': Quiz,
+      profile: Profile,
       settings: Settings,
       '(tabs)/_layout': TabsLayout,
       '(tabs)/feed': FeedTab,
@@ -162,11 +165,11 @@ describe('tabs', () => {
     expect(screen.getAllByRole('tab')).toHaveLength(4);
   });
 
-  it('the avatar opens Settings', async () => {
+  it('the avatar opens Profile', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Profile' }));
     await settle();
-    expect(screen.getByRole('header', { name: 'Settings' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Profile' })).toBeTruthy();
   });
 });
 

@@ -214,6 +214,21 @@
       "close": "Close"
     }
   },
+  "player": {
+    "open": "Open the player",
+    "stop": "Stop playing"
+  },
+  "listener": {
+    "close": "Close",
+    "seek": "Seek",
+    "position": "{{position}} of {{duration}}",
+    "remaining": "−{{time}}",
+    "back": "−15",
+    "backLabel": "Back 15 seconds",
+    "forward": "+15",
+    "forwardLabel": "Forward 15 seconds",
+    "ended": "That's the whole episode."
+  },
   "reader": {
     "back": "Back",
     "progress": "Reading progress",

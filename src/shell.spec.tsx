@@ -15,6 +15,7 @@ import PulseTab from './app/(tabs)/pulse';
 import TalkTab from './app/(tabs)/talk';
 import Settings from './app/settings';
 import { i18n } from './i18n';
+import { PlayerProvider } from './player/player';
 
 jest.mock('./api/http', () => ({
   ...jest.requireActual('./api/http'),
@@ -30,7 +31,9 @@ const request = jest.mocked(http);
 let client: QueryClient;
 const Providers = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>
-    <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+    <I18nextProvider i18n={i18n}>
+      <PlayerProvider>{children}</PlayerProvider>
+    </I18nextProvider>
   </QueryClientProvider>
 );
 const settle = () => act(() => jest.advanceTimersByTimeAsync(1000));

@@ -15,13 +15,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   feedControllerOpenOriginal,
   useContentControllerGet,
-  useFeedControllerToday,
   useSettingsControllerGet,
 } from '../api/generated/endpoints';
 import type { ContentResponse } from '../api/generated/model';
-import { ApiError } from '../api/http';
-import { useCardActions } from '../feed/card-actions';
 import { useSeenQueue } from '../feed/seen-queue';
+import { useTodayDone } from '../feed/today-done';
 import { useSaveSettings } from '../shell/use-save-settings';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
@@ -55,22 +53,8 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
   const [sizing, setSizing] = useState(false);
   const [snackDismissed, setSnackDismissed] = useState(false);
 
-  // The Feed's card for this item, if it is in today's feed.
-  const today = useFeedControllerToday({ query: { staleTime: Infinity } });
-  const card =
-    today.data?.status === 'ready'
-      ? today.data.items.find((item) => item.contentItemId === contentItemId)
-      : undefined;
-  // The server said it is not in today's feed, whatever the cache holds.
-  const [gone, setGone] = useState(false);
-  // Counts the failures, to give each message its own time.
-  const [failure, setFailure] = useState(0);
-  const act = useCardActions({
-    onError: (error) => {
-      if (error instanceof ApiError && error.statusCode === 404) setGone(true);
-      else setFailure((count) => count + 1);
-    },
-  });
+  const { card, done, toggle, failure, dismissFailure } =
+    useTodayDone(contentItemId);
   const seen = useSeenQueue();
   useEffect(() => {
     if (card) seen([card]);
@@ -185,12 +169,8 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
           fullText={data.fullText}
           lengthSec={data.lengthSec}
           source={data.source.name}
-          done={card?.state === 'done'}
-          onToggleDone={
-            card && !gone
-              ? () => act(card, 'done', card.state !== 'done')
-              : undefined
-          }
+          done={done}
+          onToggleDone={toggle}
           onOpenOriginal={openOriginal}
         />
       </ScrollView>
@@ -231,7 +211,7 @@ export function Reader({ contentItemId }: { contentItemId: string }) {
           key={failure}
           bottom={snackBottom}
           message={t('feed.actionError')}
-          onDismiss={() => setFailure(0)}
+          onDismiss={dismissFailure}
         />
       )}
       {sizing && (

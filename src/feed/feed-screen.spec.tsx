@@ -45,6 +45,11 @@ const Reader = () => {
   return <Text>{`reader ${contentItemId}`}</Text>;
 };
 
+const Listener = () => {
+  const { contentItemId } = useLocalSearchParams<{ contentItemId: string }>();
+  return <Text>{`listener ${contentItemId}`}</Text>;
+};
+
 const card = (
   id: string,
   format: FeedCard['format'],
@@ -84,7 +89,11 @@ async function open(items: FeedCard[]) {
     items,
   });
   await renderRouter(
-    { '(tabs)/feed': FeedTab, 'reader/[contentItemId]': Reader },
+    {
+      '(tabs)/feed': FeedTab,
+      'reader/[contentItemId]': Reader,
+      'listener/[contentItemId]': Listener,
+    },
     { initialUrl: '/feed', wrapper: Providers },
   );
   // The request, then the list's own layout pass.
@@ -203,8 +212,8 @@ describe('a ready feed', () => {
 
 describe('a Listen card', () => {
   const settle = () => act(() => jest.advanceTimersByTimeAsync(1000));
-  const press = async (name: string) => {
-    await fireEvent.press(screen.getByRole('button', { name }));
+  const press = async (name: string, role: 'button' | 'link' = 'button') => {
+    await fireEvent.press(screen.getByRole(role, { name }));
     await settle();
   };
   const report = async (state: Partial<typeof native>) => {
@@ -279,9 +288,13 @@ describe('a Listen card', () => {
     expect(openBrowser).not.toHaveBeenCalled();
   });
 
-  it('does not open the browser from the card itself', async () => {
-    await open([listen]);
-    await fireEvent.press(screen.getByText('Title l'));
+  it('opens the Listener from the card itself, and plays', async () => {
+    await openListen([listen]);
+    await press('Title l', 'link');
+    await report({ isLoaded: true, duration: 720 });
+
+    expect(screen.getByText('listener l')).toBeTruthy();
+    expect(native.play).toHaveBeenCalled();
     expect(openBrowser).not.toHaveBeenCalled();
   });
 

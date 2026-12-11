@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { FeedCard as Card } from '../api/generated/model';
+import { usePlayer } from '../player/player';
 import { theme } from '../theme/tokens';
 import {
   BookIcon,
@@ -41,10 +42,17 @@ export function FeedCard({
 }: FeedCardProps) {
   const { t } = useTranslation();
   const router = useRouter();
+  const { play } = usePlayer();
 
   const open = () => {
-    // Listen plays in place, by its button.
-    if (card.format === 'listen') return;
+    if (card.format === 'listen') {
+      play(card.contentItemId, /* fromFeed */ true);
+      router.push({
+        pathname: '/listener/[contentItemId]',
+        params: { contentItemId: card.contentItemId },
+      });
+      return;
+    }
     if (card.format === 'read') {
       router.push({
         pathname: '/reader/[contentItemId]',
@@ -132,11 +140,7 @@ export function FeedCard({
               {meta}
             </Text>
           </View>
-          <Text
-            accessibilityRole={card.format === 'listen' ? undefined : 'link'}
-            onPress={open}
-            style={styles.title}
-          >
+          <Text accessibilityRole="link" onPress={open} style={styles.title}>
             {card.title}
           </Text>
           <View style={styles.why}>

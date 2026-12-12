@@ -45,12 +45,12 @@ const RESUME_AFTER_SEC = 5;
 const POLL_MS = 1000;
 
 /**
- * The player page is served from a real HTTPS origin, which is what makes the
- * iframe send a `Referer`. Without one YouTube refuses to play with error 153,
- * as it does for HTML handed to the WebView with no base URL.
+ * The player page is our own HTML, loaded with this base URL: the app ID as an
+ * HTTPS origin, so YouTube receives it as the `Referer`, as its Required Minimum
+ * Functionality asks of WebViews. Without a `Referer` it refuses with error 153.
+ * https://developers.google.com/youtube/terms/required-minimum-functionality
  */
-const PLAYER_PAGE =
-  'https://lonelycpp.github.io/react-native-youtube-iframe/iframe_v2.html';
+const PLAYER_BASE_URL = 'https://com.menty.app';
 
 /** A YouTube video, watched in the app. */
 export function Viewer({
@@ -275,7 +275,8 @@ export function Viewer({
             videoId={videoId}
             play={wantsPlay && visible}
             initialPlayerParams={{ start }}
-            baseUrlOverride={PLAYER_PAGE}
+            useLocalHTML
+            baseUrlOverride={PLAYER_BASE_URL}
             onChangeState={onChangeState}
             onError={() => setFailed(true)}
             webViewProps={{

@@ -199,7 +199,11 @@ it('shows the video at 16:9 with its details and starts it from the saved positi
   expect(fake.props.height).toBe(Math.round((fake.props.width * 9) / 16));
   expect(fake.props.play).toBe(true);
   expect(fake.props.initialPlayerParams).toEqual({ start: 102 });
-  expect(fake.props.baseUrlOverride).toMatch(/^https:\/\//);
+  expect(fake.props.useLocalHTML).toBe(true);
+  expect(fake.props.baseUrlOverride).toBe('https://com.menty.app');
+  expect(http).not.toHaveBeenCalledWith(
+    expect.objectContaining({ url: expect.stringContaining('github.io') }),
+  );
   expect(screen.getByText('YouTube')).toBeOnTheScreen();
   expect(screen.getByRole('header', { name: 'A video' })).toBeOnTheScreen();
   expect(screen.getByText('The Channel · 12:34')).toBeOnTheScreen();

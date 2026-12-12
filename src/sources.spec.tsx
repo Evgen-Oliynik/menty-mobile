@@ -182,6 +182,41 @@ describe('Sources', () => {
     expect(feedCalls()).toHaveLength(2);
   });
 
+  it('announces nothing and refetches nothing when every switch failed', async () => {
+    putError = new ApiError(500, 'internal', 'boom');
+    await open();
+    await goToSources();
+    await fireEvent(screen.getByLabelText('Medium'), 'valueChange', false);
+    await settle();
+    await act(async () => {
+      router.back();
+    });
+    await settle();
+    expect(screen.queryByText(/will update/)).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(FEED_REFETCH_MS * 2));
+    expect(feedCalls()).toHaveLength(1);
+  });
+
+  it('announces and refetches when one switch succeeded among failures', async () => {
+    putError = new ApiError(500, 'internal', 'boom');
+    await open();
+    await goToSources();
+    await fireEvent(screen.getByLabelText('Medium'), 'valueChange', false);
+    await settle();
+    putError = undefined;
+    await fireEvent(screen.getByLabelText('YouTube'), 'valueChange', false);
+    await settle();
+    await act(async () => {
+      router.back();
+    });
+    await settle();
+    expect(
+      screen.getByText('Your feed will update in a couple of minutes.'),
+    ).toBeTruthy();
+    await act(() => jest.advanceTimersByTimeAsync(FEED_REFETCH_MS));
+    expect(feedCalls()).toHaveLength(2);
+  });
+
   it('shows no message after leaving without a change', async () => {
     await open();
     await goToSources();

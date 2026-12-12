@@ -22,8 +22,10 @@ import { Snackbar } from '../ui/snackbar';
 export default function Sources() {
   const { t } = useTranslation();
   const { data, isError, isFetching, refetch } = useSourcesControllerList();
-  const { toggle, failed } = useToggleSource();
   const changed = useRef(false);
+  const { toggle, failed } = useToggleSource(() => {
+    changed.current = true;
+  });
   // The failure count whose message was shown out.
   const [dismissed, setDismissed] = useState(0);
 
@@ -54,7 +56,6 @@ export default function Sources() {
                   accessibilityLabel={source.name}
                   value={source.enabled}
                   onValueChange={(enabled) => {
-                    changed.current = true;
                     toggle(source.key, enabled);
                   }}
                   trackColor={{

@@ -9,8 +9,11 @@ import {
 import type { SourcesResponse } from '../api/generated/model';
 import { noteSourceChanged } from './sources-change';
 
-/** `PUT /sources/{key}`, optimistic: the switch moves at once, failure puts it back. */
-export function useToggleSource() {
+/**
+ * `PUT /sources/{key}`, optimistic: the switch moves at once, failure puts it back.
+ * `onSaved` runs after each successful save.
+ */
+export function useToggleSource(onSaved?: () => void) {
   const queryClient = useQueryClient();
   const queryKey = getSourcesControllerListQueryKey();
   const [failed, setFailed] = useState(0);
@@ -35,6 +38,11 @@ export function useToggleSource() {
             },
         );
         return { previous };
+      },
+      onSuccess: () => {
+        // Only a saved switch changes the feed.
+        noteSourceChanged(queryClient);
+        onSaved?.();
       },
       onError: (_error, { key }, context) => {
         setFailed((n) => n + 1);
@@ -65,7 +73,6 @@ export function useToggleSource() {
   });
   return {
     toggle: (key: string, enabled: boolean) => {
-      noteSourceChanged(queryClient);
       mutate({ key, data: { enabled } });
     },
     /** Counts failures: each one is a new message. */

@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile
 
 Copy `.env.example` to `.env` and start [menty-api](../menty-api). `EXPO_PUBLIC_API_URL` is where the app looks for it.
 
-Most of the app runs in [Expo Go](https://expo.dev/go). Background audio and the lock-screen controls need a development build (`npx expo run:ios` / `run:android`). The steps, and a checklist for checking the player by hand, are in [Running the app by hand](../docs/on-demand/testing.md#running-the-app-by-hand).
+Most of the app runs in [Expo Go](https://expo.dev/go). Sign-in, background audio and the lock-screen controls need a development build (`npx expo run:ios` / `run:android`). Rebuild it after changing `app.config.ts`, a native module or the Google variables in `.env`. The steps, and a checklist for checking the player by hand, are in [Running the app by hand](../docs/on-demand/testing.md#running-the-app-by-hand).
 
 ### iOS simulator (macOS)
 
@@ -51,6 +51,7 @@ Add a dependency with `pnpm exec expo install <name>`. It pins only the packages
 ## Layout
 
 - `src/api/`: the API client, the tokens (device keychain only) and the launch bootstrap.
+- `src/auth/`: sign-in with Apple and Google (`providers.ts`).
 - `src/onboarding/`: the quiz steps and their rules.
 - `src/app/`: screens and layouts (Expo Router). Every file here is a route, so tests live outside it.
 - `src/ui/`: the shared components (`Screen`, `Button`, `OptionRow`, `Tile`, `QuizHeader`, `PageIndicator`, `Splash`), their icons and the logo.

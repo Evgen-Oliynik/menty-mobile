@@ -1,4 +1,4 @@
-import appConfig from '../../app.json';
+import appConfig from '../../app.config';
 import { fonts } from './fonts';
 import { theme } from './tokens';
 
@@ -13,8 +13,8 @@ describe('theme', () => {
     }
   });
 
-  it('matches the native dark background in app.json', () => {
-    const { expo } = appConfig;
+  it('matches the native dark background in app.config.ts', () => {
+    const expo = appConfig({ config: {} } as Parameters<typeof appConfig>[0]);
     expect(expo.userInterfaceStyle).toBe('dark');
     expect(expo.backgroundColor).toBe(theme.color.bg.base);
     expect(expo.plugins).toContainEqual([

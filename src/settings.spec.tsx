@@ -45,7 +45,7 @@ const Providers = ({ children }: { children: ReactNode }) => (
 const settle = () => act(() => jest.advanceTimersByTimeAsync(100));
 
 const stored = {
-  answersSummary: { hardest: 'evening', format: 'listen' },
+  answersSummary: { goal: 'not_sure', hardest: 'evening', format: 'listen' },
   deliveryTime: '20:30',
   feedMinutes: 15,
 };
@@ -93,6 +93,20 @@ describe('Settings, Feed block', () => {
         "One feed a day, ready at 20:30, about 15 minutes long. Your answers from the start decide what goes in: when it's hardest and what you like to read, watch or hear.",
       ),
     ).toBeTruthy();
+  });
+
+  it.each([
+    ['sleep', 'Sleep better · Evenings · Listen'],
+    ['anxiety', 'Less anxiety · Evenings · Listen'],
+    ['focus', 'More focus · Evenings · Listen'],
+    ['not_sure', 'Evenings · Listen'],
+  ])('sums up the answers with the goal %s', async (goal, summary) => {
+    server = {
+      ...stored,
+      answersSummary: { ...stored.answersSummary, goal },
+    };
+    await open();
+    expect(screen.getByText(summary)).toBeTruthy();
   });
 
   it('saves a new length at once and shows it', async () => {

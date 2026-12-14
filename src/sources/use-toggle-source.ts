@@ -7,7 +7,7 @@ import {
   useSourcesControllerUpdate,
 } from '../api/generated/endpoints';
 import type { SourcesResponse } from '../api/generated/model';
-import { noteSourceChanged } from './sources-change';
+import { noteFeedChanged } from './sources-change';
 
 /**
  * `PUT /sources/{key}`, optimistic: the switch moves at once, failure puts it back.
@@ -41,7 +41,7 @@ export function useToggleSource(onSaved?: () => void) {
       },
       onSuccess: () => {
         // Only a saved switch changes the feed.
-        noteSourceChanged(queryClient);
+        noteFeedChanged(queryClient);
         onSaved?.();
       },
       onError: (_error, { key }, context) => {

@@ -16,6 +16,7 @@ import type {
   OnboardingAnswersQ6Minutes,
 } from '../api/generated/model';
 import { ApiError } from '../api/http';
+import { noteFeedChanged, raiseFeedNotice } from '../sources/sources-change';
 import { theme } from '../theme/tokens';
 import { OptionRow } from '../ui/option-row';
 import { Tile } from '../ui/tile';
@@ -73,6 +74,11 @@ export function Q6Step({
         data: { answer: { format: chosen } },
       });
       const plan = await complete.mutateAsync(undefined);
+      // Changed answers rebuild today's feed.
+      if (plan.feedWillUpdate) {
+        noteFeedChanged(queryClient);
+        raiseFeedNotice();
+      }
       // Adjust reaches the quiz from the plan: show the new plan, not the old.
       queryClient.setQueryData(getOnboardingControllerPlanQueryKey(), plan);
       // The answers summary in Settings is stale now.

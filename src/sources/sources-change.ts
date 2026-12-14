@@ -12,8 +12,11 @@ const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((listener) => listener());
 
-/** A source was switched: the feed refetches 2 minutes after the last one. */
-export function noteSourceChanged(queryClient: QueryClient) {
+/**
+ * A source or a quiz answer changed: the feed refetches 2 minutes after the
+ * last change.
+ */
+export function noteFeedChanged(queryClient: QueryClient) {
   clearTimeout(timer);
   timer = setTimeout(() => {
     timer = undefined;
@@ -23,7 +26,7 @@ export function noteSourceChanged(queryClient: QueryClient) {
   }, FEED_REFETCH_MS);
 }
 
-/** The user left Sources after a change: the Feed tells them once. */
+/** The changes are made: the Feed tells the user once. */
 export function raiseFeedNotice() {
   notice = true;
   emit();

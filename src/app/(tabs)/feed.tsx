@@ -54,14 +54,14 @@ function isOutdated(feed: Feed, now: number) {
   );
 }
 
-/** After a change in Sources: said once, when the Feed is back in view. */
-function SourcesNotice() {
+/** After a change that rebuilds the feed: said once, when the Feed is in view. */
+function FeedNotice() {
   const { t } = useTranslation();
   const notice = useFeedNotice();
   const focused = useIsFocused();
   if (!notice || !focused) return null;
   return (
-    <Snackbar message={t('feed.sourcesChanged')} onDismiss={clearFeedNotice} />
+    <Snackbar message={t('feed.willUpdate')} onDismiss={clearFeedNotice} />
   );
 }
 
@@ -128,7 +128,7 @@ export default function FeedTab() {
           items={data.items}
           nextDeliversAt={data.nextDeliversAt}
         />
-        <SourcesNotice />
+        <FeedNotice />
       </Screen>
     );
   }
@@ -167,7 +167,7 @@ export default function FeedTab() {
     <Screen edges={['top']}>
       {header}
       {body}
-      <SourcesNotice />
+      <FeedNotice />
     </Screen>
   );
 }

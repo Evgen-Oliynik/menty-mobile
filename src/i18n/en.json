@@ -165,7 +165,7 @@
   "feed": {
     "notifications": "Notifications",
     "profile": "Profile",
-    "sourcesChanged": "Your feed will update in a couple of minutes.",
+    "willUpdate": "Your feed will update in a couple of minutes.",
     "arrivesIn": "In {{hours}} h {{minutes}} min",
     "arrives": "Your feed arrives at {{time}}.",
     "nothing": "Until then, there's nothing to scroll here. That's the point.",
@@ -319,6 +319,7 @@
     "yourAnswers": "Your answers",
     "timeDone": "Done",
     "summary": "{{hardest}} · {{format}}",
+    "summaryWithGoal": "{{goal}} · {{hardest}} · {{format}}",
     "explanation": "One feed a day, ready at {{time}}, about {{minutes}} minutes long. Your answers from the start decide what goes in: when it's hardest and what you like to read, watch or hear.",
     "saveError": "Couldn't save. Your change was undone.",
     "loadError": "Couldn't load your settings. Try again.",

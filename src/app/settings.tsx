@@ -82,6 +82,20 @@ export default function Settings() {
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState<Date>();
 
+  const answersSummary = () => {
+    const { goal, hardest, format } = data!.answersSummary;
+    const parts = {
+      hardest: t(`settings.hardest.${hardest}`),
+      format: t(`settings.format.${format}`),
+    };
+    return goal === 'not_sure'
+      ? t('settings.summary', parts)
+      : t('settings.summaryWithGoal', {
+          ...parts,
+          goal: t(`quiz.q4.options.${goal}`),
+        });
+  };
+
   const closePicker = (commit: boolean) => {
     setPicking(false);
     if (commit && draft && data) {
@@ -189,10 +203,7 @@ export default function Settings() {
                 <HeadphonesIcon color={theme.color.icon.primary} size={20} />
               }
               label={t('settings.yourAnswers')}
-              value={t('settings.summary', {
-                hardest: t(`settings.hardest.${data.answersSummary.hardest}`),
-                format: t(`settings.format.${data.answersSummary.format}`),
-              })}
+              value={answersSummary()}
               onPress={() => router.push('/quiz/q1_drains')}
             />
           </View>
@@ -278,8 +289,18 @@ const styles = StyleSheet.create({
     gap: theme.space.sm,
     minHeight: 44,
   },
-  rowLabel: { ...theme.type.bodyM, flex: 1, color: theme.color.text.primary },
-  rowValue: { ...theme.type.bodyM, color: theme.color.text.secondary },
+  // A long value wraps; the label keeps its width.
+  rowLabel: {
+    ...theme.type.bodyM,
+    flexGrow: 1,
+    color: theme.color.text.primary,
+  },
+  rowValue: {
+    ...theme.type.bodyM,
+    flexShrink: 1,
+    textAlign: 'right',
+    color: theme.color.text.secondary,
+  },
   explanation: { ...theme.type.bodyS, color: theme.color.text.secondary },
   waiting: { flex: 1, justifyContent: 'center', gap: theme.space.md },
 });

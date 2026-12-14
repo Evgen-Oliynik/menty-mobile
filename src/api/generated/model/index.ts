@@ -9,6 +9,7 @@ export * from './anonymousSignInRequest';
 export * from './anonymousSignInRequestPlatform';
 export * from './answersSummary';
 export * from './answersSummaryFormat';
+export * from './answersSummaryGoal';
 export * from './answersSummaryHardest';
 export * from './audioPlayback';
 export * from './audioPlaybackType';

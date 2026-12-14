@@ -14,6 +14,7 @@ const base: PlanResponse = {
   topTopics: ['Music', 'Sport'],
   drains: ['news', 'games'],
   balanceStart: 75,
+  feedWillUpdate: false,
 };
 const build = (over: Partial<PlanResponse> = {}) =>
   buildPlanCopy({ ...base, ...over }, t);

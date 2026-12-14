@@ -5,9 +5,11 @@
  * OpenAPI spec version: 1.0
  */
 import type { AnswersSummaryFormat } from './answersSummaryFormat';
+import type { AnswersSummaryGoal } from './answersSummaryGoal';
 import type { AnswersSummaryHardest } from './answersSummaryHardest';
 
 export interface AnswersSummary {
   format: AnswersSummaryFormat;
+  goal: AnswersSummaryGoal;
   hardest: AnswersSummaryHardest;
 }

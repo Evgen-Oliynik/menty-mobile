@@ -15,6 +15,8 @@ export interface PlanResponse {
   drains: PlanResponseDrainsItem[];
   /** The daily length of the feed */
   feedMinutes: number;
+  /** Whether today's feed is being rebuilt. Only completion starts a rebuild */
+  feedWillUpdate: boolean;
   goal: PlanResponseGoal;
   hardest: PlanResponseHardest;
   /**

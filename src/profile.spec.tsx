@@ -13,6 +13,11 @@ jest.mock('./api/http', () => ({
   ...jest.requireActual('./api/http'),
   http: jest.fn(),
 }));
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => {}),
+}));
+jest.mock('expo-apple-authentication');
 
 const request = jest.mocked(http);
 let client: QueryClient;
@@ -22,6 +27,8 @@ const Providers = ({ children }: { children: ReactNode }) => (
   </QueryClientProvider>
 );
 const settle = () => act(() => jest.advanceTimersByTimeAsync(100));
+
+let isAnonymous: boolean;
 
 const source = (key: string, enabled: boolean) => ({
   key,
@@ -46,11 +53,17 @@ async function open() {
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   request.mockReset();
-  request.mockImplementation(async (url: string) =>
-    url === '/library'
+  isAnonymous = false;
+  request.mockImplementation(async (url: string) => {
+    if (url === '/me') return { isAnonymous };
+    if (url === '/auth/apple') {
+      isAnonymous = false;
+      return { accessToken: 'a', refreshToken: 'r', switched: false, user: {} };
+    }
+    return url === '/library'
       ? { items: [{}, {}, {}] }
-      : { sources: [source('a', true), source('b', false), source('c', true)] },
-  );
+      : { sources: [source('a', true), source('b', false), source('c', true)] };
+  });
 });
 afterEach(() => client.clear());
 
@@ -86,5 +99,36 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
     await settle();
     expect(screen).toHavePathname('/settings');
+  });
+
+  it('offers no sign-in to a signed-in user', async () => {
+    await open();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
+  });
+
+  it('puts "Sign in" above Library for an anonymous user', async () => {
+    isAnonymous = true;
+    await open();
+    const rows = screen
+      .getAllByRole('button')
+      .map((row) => row.props.accessibilityLabel);
+    expect(rows.indexOf('Sign in')).toBe(rows.indexOf('Library, 3 saved') - 1);
+  });
+
+  it('signs in from the row, which then goes', async () => {
+    isAnonymous = true;
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+    await settle();
+    expect(screen.getByText('Keep your plan.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Not now' })).toBeNull();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Continue with Apple' }),
+    );
+    await settle();
+    expect(screen).toHavePathname('/profile');
+    expect(screen.queryByText('Keep your plan.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
   });
 });

@@ -11,13 +11,29 @@ import { i18n } from './i18n';
 import { theme } from './theme/tokens';
 
 jest.mock('./api/http', () => ({ http: jest.fn() }));
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => {}),
+}));
+jest.mock('expo-apple-authentication');
 
 const request = jest.mocked(http);
 const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
 const { width } = Dimensions.get('window');
 
+let isAnonymous: boolean;
+let switched: boolean;
+
+/** The API: `me`, Sign in with Apple, and `GET /onboarding`. */
 const answerWith = (nextKey: string | null) =>
-  request.mockResolvedValue({ answers: {}, completed: false, nextKey });
+  request.mockImplementation(async (url: string) => {
+    if (url === '/me') return { isAnonymous };
+    if (url === '/auth/apple') {
+      isAnonymous = false;
+      return { accessToken: 'a', refreshToken: 'r', switched, user: {} };
+    }
+    return { answers: {}, completed: false, nextKey };
+  });
 
 let client: QueryClient;
 const Providers = ({ children }: { children: ReactNode }) => (
@@ -28,7 +44,11 @@ const Providers = ({ children }: { children: ReactNode }) => (
 
 const open = () =>
   renderRouter(
-    { intro: Intro, 'quiz/[key]': () => <Text testID="quiz" /> },
+    {
+      index: () => <Text>gate</Text>,
+      intro: Intro,
+      'quiz/[key]': () => <Text testID="quiz" />,
+    },
     { initialUrl: '/intro', wrapper: Providers },
   );
 
@@ -46,6 +66,9 @@ describe('intro', () => {
     client = new QueryClient();
     request.mockReset();
     scrollTo.mockClear();
+    isAnonymous = true;
+    switched = false;
+    answerWith('q1_drains');
   });
 
   afterEach(() => client.clear());
@@ -77,7 +100,7 @@ describe('intro', () => {
     expect(screen.getByLabelText('Page 3 of 3')).toBeTruthy();
     expect(button('Start')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
-    expect(request).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalledWith('/onboarding', expect.anything());
   });
 
   it.each([
@@ -106,8 +129,9 @@ describe('intro', () => {
   });
 
   it('stays and says so when the server cannot be reached, then retries', async () => {
-    request.mockRejectedValueOnce(new Error('offline'));
     await open();
+    await settle();
+    request.mockRejectedValueOnce(new Error('offline'));
 
     await press('Skip');
     await settle();
@@ -118,5 +142,46 @@ describe('intro', () => {
     await press('Skip');
     await settle();
     expect(screen).toHavePathname('/quiz/q1_drains');
+  });
+
+  it('offers no sign-in to a signed-in user', async () => {
+    isAnonymous = false;
+    await open();
+    await settle();
+
+    expect(
+      screen.queryByRole('button', { name: 'I already have an account' }),
+    ).toBeNull();
+  });
+
+  it('starts at `/` after signing in to an existing account', async () => {
+    switched = true;
+    await open();
+    await settle();
+
+    await press('I already have an account');
+    await settle();
+    expect(screen.queryByRole('button', { name: 'Not now' })).toBeNull();
+    await press('Continue with Apple');
+    await settle();
+
+    expect(screen).toHavePathname('/');
+  });
+
+  it('stays and closes the sheet when there was no account yet', async () => {
+    await open();
+    await settle();
+
+    await press('I already have an account');
+    await settle();
+    expect(screen.getByText('Keep your plan.')).toBeTruthy();
+    await press('Continue with Apple');
+    await settle();
+
+    expect(screen).toHavePathname('/intro');
+    expect(screen.queryByText('Keep your plan.')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'I already have an account' }),
+    ).toBeNull();
   });
 });

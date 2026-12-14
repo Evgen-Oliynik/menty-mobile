@@ -15,6 +15,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getOnboardingControllerGetQueryOptions } from '../api/generated/endpoints';
+import { SignInSheet } from '../auth/sign-in-sheet';
+import { useMe } from '../auth/use-me';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
 import { PageIndicator } from '../ui/page-indicator';
@@ -33,6 +35,10 @@ export default function Intro() {
   const pager = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(0);
   const last = page === slides.length - 1;
+  // Not always anonymous here: an account that never finished the quiz is too.
+  const isAnonymous = useMe().data?.isAnonymous;
+  const [signingIn, setSigningIn] = useState(false);
+  const close = () => setSigningIn(false);
 
   // `Skip` and `Start`: the server says which quiz step comes next.
   const startQuiz = useMutation({
@@ -105,7 +111,15 @@ export default function Intro() {
               : pager.current?.scrollTo({ x: (page + 1) * width })
           }
         />
+        {isAnonymous && (
+          <Button
+            variant="text"
+            label={t('intro.signIn')}
+            onPress={() => setSigningIn(true)}
+          />
+        )}
       </View>
+      {signingIn && <SignInSheet onDone={close} onDismiss={close} />}
     </SafeAreaView>
   );
 }

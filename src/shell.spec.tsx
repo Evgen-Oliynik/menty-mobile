@@ -58,6 +58,7 @@ function serverSays(
       return feed;
     }
     if (url === '/sources') return { sources: [] };
+    if (url === '/me') return { isAnonymous: true };
     throw new Error(`unexpected ${url}`);
   });
 }
@@ -157,7 +158,9 @@ describe('tabs', () => {
     expect(
       screen.getByText(`Create an account to unlock ${name}.`),
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Coming soon' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Create an account' }),
+    ).toBeEnabled();
   });
 
   it('has Feed, Calm, Pulse and Talk in the bar', async () => {

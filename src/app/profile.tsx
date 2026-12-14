@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -6,6 +7,8 @@ import {
   useLibraryControllerList,
   useSourcesControllerList,
 } from '../api/generated/endpoints';
+import { SignInSheet } from '../auth/sign-in-sheet';
+import { useMe } from '../auth/use-me';
 import { Avatar } from '../shell/avatar';
 import { ScreenHeader } from '../shell/screen-header';
 import { theme } from '../theme/tokens';
@@ -41,6 +44,9 @@ export default function Profile() {
   const { data } = useSourcesControllerList();
   const library = useLibraryControllerList().data?.items.length;
   const on = data?.sources.filter((source) => source.enabled).length;
+  const isAnonymous = useMe().data?.isAnonymous;
+  const [signingIn, setSigningIn] = useState(false);
+  const close = () => setSigningIn(false);
 
   return (
     <Screen>
@@ -49,6 +55,9 @@ export default function Profile() {
         <Avatar size={96} />
       </View>
       <View style={styles.card}>
+        {isAnonymous && (
+          <Row label={t('profile.signIn')} onPress={() => setSigningIn(true)} />
+        )}
         <Row
           label={t('profile.library')}
           value={
@@ -70,6 +79,7 @@ export default function Profile() {
           onPress={() => router.push('/settings')}
         />
       </View>
+      {signingIn && <SignInSheet onDone={close} onDismiss={close} />}
     </Screen>
   );
 }

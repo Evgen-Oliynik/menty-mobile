@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -9,6 +10,8 @@ import {
 } from 'react-native';
 
 import { useOnboardingControllerPlan } from '../api/generated/endpoints';
+import { SignInSheet } from '../auth/sign-in-sheet';
+import { useMe } from '../auth/use-me';
 import { buildPlanCopy, type Segment } from '../onboarding/plan-copy';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
@@ -50,8 +53,16 @@ export default function Plan() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { data, isError, isFetching, refetch } = useOnboardingControllerPlan();
+  const me = useMe();
+  const [signingIn, setSigningIn] = useState(false);
 
   const copy = data && buildPlanCopy(data, i18n.t.bind(i18n));
+
+  const toFeed = () => {
+    // The quiz must not be reachable by going back from the tabs.
+    router.dismissAll();
+    router.replace('/feed');
+  };
 
   return (
     <Screen>
@@ -96,12 +107,9 @@ export default function Plan() {
       <View style={styles.actions}>
         <Button
           label={t('plan.confirm')}
-          disabled={!copy}
-          onPress={() => {
-            // The quiz must not be reachable by going back from the tabs.
-            router.dismissAll();
-            router.replace('/feed');
-          }}
+          // Until `/me` answers, nobody knows whether to offer an account.
+          disabled={!copy || me.isLoading}
+          onPress={() => (me.data?.isAnonymous ? setSigningIn(true) : toFeed())}
         />
         <Button
           variant="link"
@@ -110,6 +118,9 @@ export default function Plan() {
           onPress={() => router.push('/quiz/q1_drains')}
         />
       </View>
+      {signingIn && (
+        <SignInSheet allowNotNow onDone={toFeed} onDismiss={toFeed} />
+      )}
     </Screen>
   );
 }

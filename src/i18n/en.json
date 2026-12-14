@@ -85,6 +85,7 @@
     "next": "Next",
     "start": "Start",
     "page": "Page {{page}} of {{total}}",
+    "signIn": "I already have an account",
     "error": "Couldn't connect. Try again.",
     "feed": {
       "title": "Your mind runs on",
@@ -154,7 +155,8 @@
   },
   "locked": {
     "title": "Create an account to unlock {{name}}.",
-    "button": "Coming soon"
+    "button": "Create an account",
+    "soon": "{{name}} is coming soon."
   },
   "limit": {
     "title": "That's your {{n}} minutes.",
@@ -284,6 +286,7 @@
   },
   "profile": {
     "title": "Profile",
+    "signIn": "Sign in",
     "sources": "Sources",
     "sourcesOn": "{{count}} on",
     "library": "Library",

@@ -5,8 +5,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme/tokens';
 import { ChevronLeftIcon } from '../ui/icons';
 
-/** Back, a centred title. */
-export function ScreenHeader({ title }: { title: string }) {
+/** Back, and a centred title when there is one. */
+export function ScreenHeader({ title }: { title?: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   return (
@@ -20,9 +20,11 @@ export function ScreenHeader({ title }: { title: string }) {
       >
         <ChevronLeftIcon color={theme.color.icon.primary} size={20} />
       </Pressable>
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
+      {title && (
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+      )}
       <View style={styles.back} />
     </View>
   );

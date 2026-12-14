@@ -51,7 +51,7 @@ Add a dependency with `pnpm exec expo install <name>`. It pins only the packages
 ## Layout
 
 - `src/api/`: the API client, the tokens (device keychain only) and the launch bootstrap.
-- `src/auth/`: sign-in: Apple and Google (`providers.ts`), the "Keep your plan" sheet, and what a finished sign-in does (`complete-sign-in.ts`).
+- `src/auth/`: sign-in: Apple and Google (`providers.ts`), the "Keep your plan" sheet, the email code steps (routes in `src/app/auth/`), and what a finished sign-in does (`complete-sign-in.ts`).
 - `src/onboarding/`: the quiz steps and their rules.
 - `src/app/`: screens and layouts (Expo Router). Every file here is a route, so tests live outside it.
 - `src/ui/`: the shared components (`Screen`, `Button`, `OptionRow`, `Tile`, `QuizHeader`, `PageIndicator`, `Splash`), their icons and the logo.

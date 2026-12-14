@@ -349,6 +349,23 @@
     "notNow": "Not now",
     "privacy": "Your data stays yours. We never sell your data.",
     "error": "Couldn't sign you in. Try again.",
-    "close": "Close"
+    "close": "Close",
+    "emailStep": {
+      "title": "What's your email?",
+      "field": "Email",
+      "send": "Send code",
+      "error": "Couldn't send the code. Try again."
+    },
+    "codeStep": {
+      "title": "Check your email",
+      "body": "We sent a 6-digit code to {{email}}.",
+      "field": "Code",
+      "resend": "Resend code",
+      "resendIn": "Resend in {{seconds}} s",
+      "invalid_one": "That code isn't right. {{count}} try left.",
+      "invalid_other": "That code isn't right. {{count}} tries left.",
+      "expired": "This code has expired. Send a new one.",
+      "tooMany": "Too many codes. Try again in an hour."
+    }
   }
 }

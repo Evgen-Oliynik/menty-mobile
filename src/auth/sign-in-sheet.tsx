@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useIsFocused, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -13,6 +14,7 @@ import { Button } from '../ui/button';
 import { AppleIcon, GoogleIcon } from '../ui/icons';
 import { Logo } from '../ui/logo';
 import { completeSignIn } from './complete-sign-in';
+import { openEmailSignIn } from './email-return';
 import {
   appleAvailable,
   googleConfigured,
@@ -48,6 +50,8 @@ export function SignInSheet({
 }: SignInSheetProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const pathname = usePathname();
+  const focused = useIsFocused();
   const [showApple, setShowApple] = useState(false);
   const [signingIn, setSigningIn] = useState<keyof typeof signIns | null>(null);
   const [failed, setFailed] = useState(false);
@@ -75,7 +79,9 @@ export function SignInSheet({
   };
 
   return (
-    <Modal animationType="slide" onRequestClose={dismiss}>
+    // A modal stays above every route, so it hides while the email screens
+    // are open. It stays mounted, for `onDone` and for coming back.
+    <Modal visible={focused} animationType="slide" onRequestClose={dismiss}>
       {/* The photo of the design goes behind this: see the README. */}
       <SafeAreaView style={styles.screen}>
         {/* The way out without "Not now": a tap above the card. */}
@@ -130,8 +136,7 @@ export function SignInSheet({
             variant="text"
             label={t('signIn.email')}
             disabled={busy}
-            // US-auth-009 opens `/auth/email` from here.
-            onPress={() => {}}
+            onPress={() => openEmailSignIn(pathname, onDone)}
           />
           {allowNotNow && (
             <Button

@@ -22,13 +22,18 @@ import type {
 
 import type {
   AnonymousSignInRequest,
+  AppleSignInRequest,
   AuthResponse,
+  AuthSessionResponse,
   ContentResponse,
+  EmailStartRequest,
+  EmailVerifyRequest,
   ErrorResponse,
   FeedBuildingResponse,
   FeedCard,
   FeedReadyResponse,
   FeedWaitingResponse,
+  GoogleSignInRequest,
   HealthResponse,
   HeartbeatRequest,
   LibraryResponse,
@@ -40,6 +45,7 @@ import type {
   RefreshRequest,
   SeenRequest,
   SettingsResponse,
+  SignInResponse,
   SourceResponse,
   SourcesResponse,
   TokenPair,
@@ -204,6 +210,386 @@ export const useAuthControllerAnonymous = <
   );
 };
 
+export const getAuthControllerSignInWithAppleUrl = () => {
+  return `/auth/apple`;
+};
+
+export const authControllerSignInWithApple = async (
+  appleSignInRequest: AppleSignInRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<SignInResponse> => {
+  return http<SignInResponse>(getAuthControllerSignInWithAppleUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(appleSignInRequest),
+  });
+};
+
+export const getAuthControllerSignInWithAppleMutationKey = () =>
+  ['authControllerSignInWithApple'] as const;
+
+export const getAuthControllerSignInWithAppleMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authControllerSignInWithApple>>,
+    TError,
+    AuthControllerSignInWithAppleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authControllerSignInWithApple>>,
+  TError,
+  AuthControllerSignInWithAppleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuthControllerSignInWithAppleMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authControllerSignInWithApple>>,
+    AuthControllerSignInWithAppleMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return authControllerSignInWithApple(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthControllerSignInWithAppleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerSignInWithApple>>
+>;
+export type AuthControllerSignInWithAppleMutationBody = AppleSignInRequest;
+export type AuthControllerSignInWithAppleMutationError = ErrorResponse;
+export type AuthControllerSignInWithAppleMutationVariables = {
+  data: AppleSignInRequest;
+};
+
+export const useAuthControllerSignInWithApple = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authControllerSignInWithApple>>,
+      TError,
+      AuthControllerSignInWithAppleMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authControllerSignInWithApple>>,
+  TError,
+  AuthControllerSignInWithAppleMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAuthControllerSignInWithAppleMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAuthControllerStartEmailSignInUrl = () => {
+  return `/auth/email/start`;
+};
+
+export const authControllerStartEmailSignIn = async (
+  emailStartRequest: EmailStartRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getAuthControllerStartEmailSignInUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(emailStartRequest),
+  });
+};
+
+export const getAuthControllerStartEmailSignInMutationKey = () =>
+  ['authControllerStartEmailSignIn'] as const;
+
+export const getAuthControllerStartEmailSignInMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authControllerStartEmailSignIn>>,
+    TError,
+    AuthControllerStartEmailSignInMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authControllerStartEmailSignIn>>,
+  TError,
+  AuthControllerStartEmailSignInMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuthControllerStartEmailSignInMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authControllerStartEmailSignIn>>,
+    AuthControllerStartEmailSignInMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return authControllerStartEmailSignIn(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthControllerStartEmailSignInMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerStartEmailSignIn>>
+>;
+export type AuthControllerStartEmailSignInMutationBody = EmailStartRequest;
+export type AuthControllerStartEmailSignInMutationError = ErrorResponse;
+export type AuthControllerStartEmailSignInMutationVariables = {
+  data: EmailStartRequest;
+};
+
+export const useAuthControllerStartEmailSignIn = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authControllerStartEmailSignIn>>,
+      TError,
+      AuthControllerStartEmailSignInMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authControllerStartEmailSignIn>>,
+  TError,
+  AuthControllerStartEmailSignInMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAuthControllerStartEmailSignInMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAuthControllerSignInWithEmailUrl = () => {
+  return `/auth/email/verify`;
+};
+
+export const authControllerSignInWithEmail = async (
+  emailVerifyRequest: EmailVerifyRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<SignInResponse> => {
+  return http<SignInResponse>(getAuthControllerSignInWithEmailUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(emailVerifyRequest),
+  });
+};
+
+export const getAuthControllerSignInWithEmailMutationKey = () =>
+  ['authControllerSignInWithEmail'] as const;
+
+export const getAuthControllerSignInWithEmailMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authControllerSignInWithEmail>>,
+    TError,
+    AuthControllerSignInWithEmailMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authControllerSignInWithEmail>>,
+  TError,
+  AuthControllerSignInWithEmailMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuthControllerSignInWithEmailMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authControllerSignInWithEmail>>,
+    AuthControllerSignInWithEmailMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return authControllerSignInWithEmail(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthControllerSignInWithEmailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerSignInWithEmail>>
+>;
+export type AuthControllerSignInWithEmailMutationBody = EmailVerifyRequest;
+export type AuthControllerSignInWithEmailMutationError = ErrorResponse;
+export type AuthControllerSignInWithEmailMutationVariables = {
+  data: EmailVerifyRequest;
+};
+
+export const useAuthControllerSignInWithEmail = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authControllerSignInWithEmail>>,
+      TError,
+      AuthControllerSignInWithEmailMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authControllerSignInWithEmail>>,
+  TError,
+  AuthControllerSignInWithEmailMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAuthControllerSignInWithEmailMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAuthControllerSignInWithGoogleUrl = () => {
+  return `/auth/google`;
+};
+
+export const authControllerSignInWithGoogle = async (
+  googleSignInRequest: GoogleSignInRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<SignInResponse> => {
+  return http<SignInResponse>(getAuthControllerSignInWithGoogleUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(googleSignInRequest),
+  });
+};
+
+export const getAuthControllerSignInWithGoogleMutationKey = () =>
+  ['authControllerSignInWithGoogle'] as const;
+
+export const getAuthControllerSignInWithGoogleMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authControllerSignInWithGoogle>>,
+    TError,
+    AuthControllerSignInWithGoogleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authControllerSignInWithGoogle>>,
+  TError,
+  AuthControllerSignInWithGoogleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuthControllerSignInWithGoogleMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authControllerSignInWithGoogle>>,
+    AuthControllerSignInWithGoogleMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return authControllerSignInWithGoogle(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthControllerSignInWithGoogleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerSignInWithGoogle>>
+>;
+export type AuthControllerSignInWithGoogleMutationBody = GoogleSignInRequest;
+export type AuthControllerSignInWithGoogleMutationError = ErrorResponse;
+export type AuthControllerSignInWithGoogleMutationVariables = {
+  data: GoogleSignInRequest;
+};
+
+export const useAuthControllerSignInWithGoogle = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authControllerSignInWithGoogle>>,
+      TError,
+      AuthControllerSignInWithGoogleMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authControllerSignInWithGoogle>>,
+  TError,
+  AuthControllerSignInWithGoogleMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAuthControllerSignInWithGoogleMutationOptions(options),
+    queryClient,
+  );
+};
+
 export const getAuthControllerRefreshUrl = () => {
   return `/auth/refresh`;
 };
@@ -293,6 +679,327 @@ export const useAuthControllerRefresh = <
 > => {
   return useMutation(
     getAuthControllerRefreshMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAuthControllerSessionsUrl = () => {
+  return `/auth/sessions`;
+};
+
+export const authControllerSessions = async (
+  options?: Parameters<typeof http>[1],
+): Promise<AuthSessionResponse[]> => {
+  return http<AuthSessionResponse[]>(getAuthControllerSessionsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getAuthControllerSessionsQueryKey = () => {
+  return [`/auth/sessions`] as const;
+};
+
+export const getAuthControllerSessionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof authControllerSessions>>,
+  TError = ErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof authControllerSessions>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAuthControllerSessionsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof authControllerSessions>>
+  > = ({ signal }) => authControllerSessions({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authControllerSessions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AuthControllerSessionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerSessions>>
+>;
+export type AuthControllerSessionsQueryError = ErrorResponse;
+
+export function useAuthControllerSessions<
+  TData = Awaited<ReturnType<typeof authControllerSessions>>,
+  TError = ErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof authControllerSessions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerSessions>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerSessions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAuthControllerSessions<
+  TData = Awaited<ReturnType<typeof authControllerSessions>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof authControllerSessions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerSessions>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerSessions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAuthControllerSessions<
+  TData = Awaited<ReturnType<typeof authControllerSessions>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof authControllerSessions>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAuthControllerSessions<
+  TData = Awaited<ReturnType<typeof authControllerSessions>>,
+  TError = ErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof authControllerSessions>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAuthControllerSessionsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAuthControllerRevokeSessionUrl = (id: string) => {
+  return `/auth/sessions/${id}`;
+};
+
+export const authControllerRevokeSession = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getAuthControllerRevokeSessionUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getAuthControllerRevokeSessionMutationKey = () =>
+  ['authControllerRevokeSession'] as const;
+
+export const getAuthControllerRevokeSessionMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authControllerRevokeSession>>,
+    TError,
+    AuthControllerRevokeSessionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authControllerRevokeSession>>,
+  TError,
+  AuthControllerRevokeSessionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuthControllerRevokeSessionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authControllerRevokeSession>>,
+    AuthControllerRevokeSessionMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return authControllerRevokeSession(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthControllerRevokeSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerRevokeSession>>
+>;
+
+export type AuthControllerRevokeSessionMutationError = ErrorResponse;
+export type AuthControllerRevokeSessionMutationVariables = { id: string };
+
+export const useAuthControllerRevokeSession = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authControllerRevokeSession>>,
+      TError,
+      AuthControllerRevokeSessionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authControllerRevokeSession>>,
+  TError,
+  AuthControllerRevokeSessionMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getAuthControllerRevokeSessionMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAuthControllerSignOutUrl = () => {
+  return `/auth/sign-out`;
+};
+
+export const authControllerSignOut = async (
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getAuthControllerSignOutUrl(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getAuthControllerSignOutMutationKey = () =>
+  ['authControllerSignOut'] as const;
+
+export const getAuthControllerSignOutMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authControllerSignOut>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authControllerSignOut>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getAuthControllerSignOutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authControllerSignOut>>,
+    void
+  > = () => {
+    return authControllerSignOut(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthControllerSignOutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerSignOut>>
+>;
+
+export type AuthControllerSignOutMutationError = ErrorResponse;
+
+export const useAuthControllerSignOut = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authControllerSignOut>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authControllerSignOut>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getAuthControllerSignOutMutationOptions(options),
     queryClient,
   );
 };
@@ -1894,6 +2601,90 @@ export const useLibraryControllerSave = <
 > => {
   return useMutation(
     getLibraryControllerSaveMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getMeControllerDeleteUrl = () => {
+  return `/me`;
+};
+
+export const meControllerDelete = async (
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getMeControllerDeleteUrl(), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getMeControllerDeleteMutationKey = () =>
+  ['meControllerDelete'] as const;
+
+export const getMeControllerDeleteMutationOptions = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof meControllerDelete>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof meControllerDelete>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getMeControllerDeleteMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof meControllerDelete>>,
+    void
+  > = () => {
+    return meControllerDelete(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeControllerDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof meControllerDelete>>
+>;
+
+export type MeControllerDeleteMutationError = ErrorResponse;
+
+export const useMeControllerDelete = <
+  TError = ErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof meControllerDelete>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof meControllerDelete>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getMeControllerDeleteMutationOptions(options),
     queryClient,
   );
 };

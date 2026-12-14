@@ -145,18 +145,27 @@ const renewSession = (rejected: TokenPair): Promise<TokenPair> =>
     }
   });
 
+// The only paths the API answers without a token. The sign-ins need the
+// anonymous one, to know which user they are for.
+const PUBLIC_PATHS = ['/auth/anonymous', '/auth/refresh'];
+
 export const http = async <T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> => {
-  // `/auth/*` is public: no token, and a 401 there is the answer itself.
-  if (path.startsWith('/auth/')) return read<T>(await send(path, init));
+  // No token there, and a 401 is the answer itself.
+  if (PUBLIC_PATHS.includes(path)) return read<T>(await send(path, init));
 
   const tokens = await ensureSession();
-  let response = await send(path, init, tokens.accessToken);
-  if (response.status === 401) {
+  try {
+    return read<T>(await send(path, init, tokens.accessToken));
+  } catch (error) {
+    // A sign-in answers 401 for a wrong code too: only `unauthorized` is about
+    // the access token.
+    if (!(error instanceof ApiError && error.code === 'unauthorized')) {
+      throw error;
+    }
     const renewed = await renewSession(tokens);
-    response = await send(path, init, renewed.accessToken);
+    return read<T>(await send(path, init, renewed.accessToken));
   }
-  return read<T>(response);
 };

@@ -6,6 +6,14 @@
  */
 
 export interface MeResponse {
+  createdAt: string;
+  /** @nullable */
+  displayName: string | null;
+  /**
+   * From the sign-in; null for an anonymous user
+   * @nullable
+   */
+  email: string | null;
   id: string;
   isAnonymous: boolean;
   locale: string;

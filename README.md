@@ -44,17 +44,21 @@ Most of the app runs in [Expo Go](https://expo.dev/go). Sign-in, background audi
 | `pnpm api:generate` | Regenerates the client after the contract changes  |
 | `pnpm api:check`    | Fails if the committed client is not what it makes |
 
-A request returns the response body and throws `ApiError` (the API's error body). `src/api/http.ts` adds the token, signs in anonymously when there is none, and refreshes on a `401`.
+A request returns the response body and throws `ApiError` (the API's error body). `src/api/http.ts` adds the token, signs in anonymously when there is none, and refreshes on a `401 unauthorized`.
 
 Add a dependency with `pnpm exec expo install <name>`. It pins only the packages the Expo SDK knows; for any other it takes the newest release, so check the version it wrote (it once picked a TypeScript the SDK does not support).
 
 ## Layout
 
 - `src/api/`: the API client, the tokens (device keychain only) and the launch bootstrap.
-- `src/auth/`: sign-in with Apple and Google (`providers.ts`).
+- `src/auth/`: sign-in: Apple and Google (`providers.ts`), the "Keep your plan" sheet, and what a finished sign-in does (`complete-sign-in.ts`).
 - `src/onboarding/`: the quiz steps and their rules.
 - `src/app/`: screens and layouts (Expo Router). Every file here is a route, so tests live outside it.
 - `src/ui/`: the shared components (`Screen`, `Button`, `OptionRow`, `Tile`, `QuizHeader`, `PageIndicator`, `Splash`), their icons and the logo.
 - `src/theme/`: `theme` holds every colour, type style, spacing and radius. Components use nothing else.
 - `assets/`: images the app bundles.
 - `src/i18n/`: all copy is in `en.json`. Lint rejects a raw string inside `<Text>` (`lint/no-raw-text.js`).
+
+## Open items
+
+- The "Keep your plan" sheet has no background photo yet. Export it from Figma (`onboarding/Onboarding — Save your plan`) to `assets/auth/keep-your-plan.jpg`, then draw it behind the sheet in `src/auth/sign-in-sheet.tsx`. The design's logo is dark on the photo, so `Logo` needs that colour too.

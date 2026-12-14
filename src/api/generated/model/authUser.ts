@@ -6,6 +6,13 @@
  */
 
 export interface AuthUser {
+  /** @nullable */
+  displayName: string | null;
+  /**
+   * From the sign-in; null for an anonymous user
+   * @nullable
+   */
+  email: string | null;
   id: string;
   isAnonymous: boolean;
   onboardingCompleted: boolean;

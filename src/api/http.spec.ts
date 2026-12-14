@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 
 import { meControllerGet } from './generated/endpoints';
-import { ApiError, onSessionReplaced, REQUEST_TIMEOUT_MS } from './http';
+import { ApiError, http, onSessionReplaced, REQUEST_TIMEOUT_MS } from './http';
 import { loadTokens, saveTokens } from './token-store';
 
 jest.mock('expo-secure-store', () => {
@@ -160,6 +160,32 @@ describe('http', () => {
       refreshToken: 'refresh-1',
     });
     await expect(loadTokens()).resolves.toEqual(next);
+  });
+
+  it('sends the token to a sign-in, and renews an expired one there', async () => {
+    await saveTokens(old);
+    api({
+      '/auth/google': (token) =>
+        token === old.accessToken
+          ? failure(401, 'unauthorized')
+          : reply(200, { id: token }),
+      '/auth/refresh': () => reply(200, next),
+    });
+
+    await expect(http('/auth/google', { method: 'POST' })).resolves.toEqual({
+      id: 'access-2',
+    });
+    expect(calls('/auth/refresh')).toHaveLength(1);
+  });
+
+  it('does not refresh for a 401 that is not about the token', async () => {
+    await saveTokens(old);
+    api({ '/auth/email/verify': () => failure(401, 'invalid_code') });
+
+    await expect(
+      http('/auth/email/verify', { method: 'POST' }),
+    ).rejects.toMatchObject({ code: 'invalid_code' });
+    expect(calls('/auth/email/verify')).toHaveLength(1);
   });
 
   it('gives up when the retry is rejected too', async () => {

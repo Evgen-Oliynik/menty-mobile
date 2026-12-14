@@ -338,5 +338,17 @@
       "do": "Do",
       "not_sure": "Not sure"
     }
+  },
+  "signIn": {
+    "title": "Keep your plan.",
+    "body": "Save your progress and pick up right where you left off.",
+    "apple": "Continue with Apple",
+    "google": "Continue with Google",
+    "or": "or",
+    "email": "Continue with email",
+    "notNow": "Not now",
+    "privacy": "Your data stays yours. We never sell your data.",
+    "error": "Couldn't sign you in. Try again.",
+    "close": "Close"
   }
 }

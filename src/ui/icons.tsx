@@ -58,6 +58,9 @@ export const LogOutIcon = strokeIcon(
 export const HeadphonesIcon = strokeIcon(
   'M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3',
 );
+export const PhoneIcon = strokeIcon(
+  'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM12 18h.01',
+);
 export const MoreIcon = strokeIcon('M5 12h.01M12 12h.01M19 12h.01');
 export const ArrowUpRightIcon = strokeIcon('M7 7h10v10M7 17 17 7');
 export const BookmarkIcon = strokeIcon(

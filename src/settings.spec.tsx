@@ -81,6 +81,7 @@ async function open() {
       index: () => <Text>home</Text>,
       settings: Settings,
       intro: () => <Text>intro</Text>,
+      devices: () => <Text>devices</Text>,
       'quiz/[key]': () => <Text>quiz</Text>,
     },
     { initialUrl: '/settings', wrapper: Providers },
@@ -100,6 +101,7 @@ beforeEach(() => {
     if (failing.includes(url) && init?.method !== 'GET')
       throw new ApiError(500, 'internal', 'boom');
     if (url === '/me' && init?.method === 'GET') return { isAnonymous };
+    if (url === '/auth/sessions') return [{ id: 'a' }, { id: 'b' }];
     if (url === '/auth/sign-out' || init?.method === 'DELETE') return;
     if (init?.method === 'PATCH') {
       if (patchError) throw patchError;
@@ -182,6 +184,23 @@ const press = async (name: string | RegExp) => {
 };
 const tokensCleared = () =>
   jest.mocked(SecureStore.deleteItemAsync).mock.calls.length > 0;
+
+describe('Settings, devices', () => {
+  it('shows Signed-in devices with the count above Delete account', async () => {
+    await open();
+    const row = screen.getByRole('button', { name: 'Signed-in devices, 2' });
+    expect(row).toBeTruthy();
+    await fireEvent.press(row);
+    await settle();
+    expect(screen).toHavePathname('/devices');
+  });
+
+  it('offers an anonymous user no devices row', async () => {
+    isAnonymous = true;
+    await open();
+    expect(screen.queryByText('Signed-in devices')).toBeNull();
+  });
+});
 
 describe('Settings, leaving the account', () => {
   it('offers Delete account, and no export', async () => {

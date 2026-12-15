@@ -313,6 +313,25 @@
     "loadError": "Couldn't load your sources. Try again.",
     "retry": "Try again"
   },
+  "devices": {
+    "title": "Signed-in devices",
+    "iphone": "iPhone",
+    "android": "Android phone",
+    "unknown": "Phone",
+    "os": "{{platform}} {{version}}",
+    "app": "Menty {{version}}",
+    "today": "Active today",
+    "yesterday": "Active yesterday",
+    "active": "Active {{date}}",
+    "thisDevice": "This device",
+    "signOut": "Sign out",
+    "confirmTitle": "Sign out of this device?",
+    "cancel": "Cancel",
+    "close": "Close",
+    "error": "Couldn't sign out that device. Try again.",
+    "loadError": "Couldn't load your devices. Try again.",
+    "retry": "Try again"
+  },
   "settings": {
     "title": "Settings",
     "back": "Back",
@@ -329,6 +348,7 @@
     "loadError": "Couldn't load your settings. Try again.",
     "retry": "Try again",
     "privacySection": "Privacy and data",
+    "devices": "Signed-in devices",
     "deleteAccount": "Delete account",
     "signOut": "Sign out",
     "cancel": "Cancel",

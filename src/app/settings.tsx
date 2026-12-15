@@ -17,6 +17,7 @@ import {
 
 import {
   meControllerDelete,
+  useAuthControllerSessions,
   useSettingsControllerGet,
 } from '../api/generated/endpoints';
 import { signOut, startOver } from '../auth/start-over';
@@ -32,6 +33,7 @@ import {
   ClockIcon,
   HeadphonesIcon,
   LogOutIcon,
+  PhoneIcon,
   TrashIcon,
 } from '../ui/icons';
 import { Screen } from '../ui/screen';
@@ -101,6 +103,7 @@ export default function Settings() {
   const queryClient = useQueryClient();
   const { reset: resetPlayer } = usePlayer();
   const signedIn = useMe().data?.isAnonymous === false;
+  const sessions = useAuthControllerSessions({ query: { enabled: signedIn } });
   const [asking, setAsking] = useState<'signOut' | 'delete'>();
   const [leaving, setLeaving] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -262,6 +265,18 @@ export default function Settings() {
 
           <Text style={styles.section}>{t('settings.privacySection')}</Text>
           <View style={styles.card}>
+            {signedIn && (
+              <Row
+                icon={<PhoneIcon color={theme.color.icon.primary} size={20} />}
+                label={t('settings.devices')}
+                value={
+                  Array.isArray(sessions.data)
+                    ? String(sessions.data.length)
+                    : undefined
+                }
+                onPress={() => router.push('/devices')}
+              />
+            )}
             <Row
               danger
               icon={<TrashIcon color={theme.color.text.danger} size={20} />}

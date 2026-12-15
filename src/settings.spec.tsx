@@ -18,11 +18,7 @@ jest.mock('./api/http', () => ({
 }));
 
 jest.mock('expo-audio');
-jest.mock('expo-secure-store', () => ({
-  getItemAsync: jest.fn(async () => null),
-  setItemAsync: jest.fn(async () => {}),
-  deleteItemAsync: jest.fn(async () => {}),
-}));
+jest.mock('expo-secure-store');
 
 // The native picker: a button that reports 20:45 picked.
 jest.mock('@react-native-community/datetimepicker', () => {

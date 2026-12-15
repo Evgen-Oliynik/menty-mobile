@@ -14,10 +14,7 @@ jest.mock('./api/http', () => ({
   http: jest.fn(),
   notifySessionReplaced: jest.fn(),
 }));
-jest.mock('expo-secure-store', () => ({
-  getItemAsync: jest.fn(async () => null),
-  setItemAsync: jest.fn(async () => {}),
-}));
+jest.mock('expo-secure-store');
 jest.mock('expo-apple-authentication');
 
 const request = jest.mocked(http);

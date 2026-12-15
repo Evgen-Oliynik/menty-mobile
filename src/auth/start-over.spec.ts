@@ -17,18 +17,7 @@ jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageTag: 'en-US' }],
 }));
 
-jest.mock('expo-secure-store', () => {
-  const items = new Map<string, string>();
-  return {
-    getItemAsync: jest.fn(async (key: string) => items.get(key) ?? null),
-    setItemAsync: jest.fn(async (key: string, value: string) => {
-      items.set(key, value);
-    }),
-    deleteItemAsync: jest.fn(async (key: string) => {
-      items.delete(key);
-    }),
-  };
-});
+jest.mock('expo-secure-store');
 
 const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
 const reply = (status: number, body: object) =>

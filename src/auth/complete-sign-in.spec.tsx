@@ -16,10 +16,7 @@ jest.mock('expo-router', () => ({
   useIsFocused: () => true,
   router: { canDismiss: jest.fn(), dismissAll: jest.fn(), replace: jest.fn() },
 }));
-jest.mock('expo-secure-store', () => ({
-  getItemAsync: jest.fn(async () => null),
-  setItemAsync: jest.fn(async () => {}),
-}));
+jest.mock('expo-secure-store');
 jest.mock('../api/http', () => ({
   ...jest.requireActual('../api/http'),
   http: jest.fn(),

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 
 import { getMeControllerGetQueryKey } from '../api/generated/endpoints';
 import type { SignInResponse } from '../api/generated/model';
+import { notifySessionReplaced } from '../api/http';
 import { saveTokens } from '../api/token-store';
 
 /**
@@ -22,8 +23,9 @@ export const completeSignIn = async (
     onDone();
     return;
   }
-  // Another user: nothing cached, and no screen underneath, may carry over.
-  queryClient.clear();
+  // Another user: nothing cached, playing or counted, and no screen underneath,
+  // may carry over. The listeners reset the player and the queries.
+  notifySessionReplaced();
   if (router.canDismiss()) router.dismissAll();
   router.replace('/');
 };

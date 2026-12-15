@@ -10,7 +10,10 @@ import Intro from './app/intro';
 import { i18n } from './i18n';
 import { theme } from './theme/tokens';
 
-jest.mock('./api/http', () => ({ http: jest.fn() }));
+jest.mock('./api/http', () => ({
+  http: jest.fn(),
+  notifySessionReplaced: jest.fn(),
+}));
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(async () => null),
   setItemAsync: jest.fn(async () => {}),

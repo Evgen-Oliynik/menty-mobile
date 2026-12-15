@@ -7,7 +7,7 @@ import { I18nextProvider } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { getMeControllerGetQueryKey } from '../api/generated/endpoints';
-import { ApiError, http } from '../api/http';
+import { ApiError, http, onSessionReplaced } from '../api/http';
 import { loadTokens } from '../api/token-store';
 import TabsLayout from '../app/(tabs)/_layout';
 import CodeStep from '../app/auth/code';
@@ -33,8 +33,10 @@ jest.mock('expo-apple-authentication');
 
 const request = jest.mocked(http);
 const onDone = jest.fn();
+const replaced = jest.fn();
 const onDismiss = jest.fn();
 let client: QueryClient;
+let stopListening: () => void;
 
 const Providers = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>
@@ -101,12 +103,16 @@ async function toCodeStep(initialUrl?: string) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  stopListening = onSessionReplaced(replaced);
   request.mockReset();
   client = new QueryClient();
   client.setQueryData(getMeControllerGetQueryKey(), { id: 'me' });
 });
 
-afterEach(() => client.clear());
+afterEach(() => {
+  stopListening();
+  client.clear();
+});
 
 describe('the email step', () => {
   it('opens from the sheet, which gets out of the way', async () => {
@@ -311,7 +317,7 @@ describe('the code', () => {
     await type('Code', '123456');
 
     expect(view.getPathname()).toBe('/');
-    expect(client.getQueryCache().getAll()).toEqual([]);
+    expect(replaced).toHaveBeenCalledTimes(1);
     expect(onDone).not.toHaveBeenCalled();
   });
 });

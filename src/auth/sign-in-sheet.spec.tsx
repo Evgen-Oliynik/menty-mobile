@@ -7,7 +7,7 @@ import { I18nextProvider } from 'react-i18next';
 import { Platform, Text } from 'react-native';
 
 import { getMeControllerGetQueryKey } from '../api/generated/endpoints';
-import { ApiError, http } from '../api/http';
+import { ApiError, http, onSessionReplaced } from '../api/http';
 import { loadTokens } from '../api/token-store';
 import { i18n } from '../i18n';
 import { SignInSheet } from './sign-in-sheet';
@@ -47,8 +47,10 @@ const answer = (switched: boolean) => ({
 });
 
 const onDone = jest.fn();
+const replaced = jest.fn();
 const onDismiss = jest.fn();
 let client: QueryClient;
+let stopListening: () => void;
 
 const Providers = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>
@@ -83,6 +85,7 @@ async function open(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  stopListening = onSessionReplaced(replaced);
   process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID = 'web-client-id';
   process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client-id';
   client = new QueryClient();
@@ -93,6 +96,7 @@ beforeEach(() => {
 afterEach(() => {
   delete process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
   delete process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  stopListening();
   client.clear();
   jest.restoreAllMocks();
 });
@@ -216,7 +220,7 @@ describe('completeSignIn', () => {
     expect(view.getPathname()).toBe('/profile');
   });
 
-  it('for another account: empties the cache and starts at `/`', async () => {
+  it('for another account: tells the app the session was replaced and starts at `/`', async () => {
     request.mockResolvedValueOnce(answer(true));
     const view = await open();
     await press(GOOGLE);
@@ -224,7 +228,7 @@ describe('completeSignIn', () => {
     await expect(loadTokens()).resolves.toMatchObject({
       accessToken: 'new-access',
     });
-    expect(client.getQueryCache().getAll()).toEqual([]);
+    expect(replaced).toHaveBeenCalledTimes(1);
     expect(view.getPathname()).toBe('/');
     expect(onDone).not.toHaveBeenCalled();
   });

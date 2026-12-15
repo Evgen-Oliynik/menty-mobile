@@ -291,7 +291,8 @@
     "sourcesOn": "{{count}} on",
     "library": "Library",
     "librarySaved": "{{count}} saved",
-    "settings": "Settings"
+    "settings": "Settings",
+    "memberSince": "Member since {{date}}"
   },
   "library": {
     "title": "Library",
@@ -327,6 +328,21 @@
     "saveError": "Couldn't save. Your change was undone.",
     "loadError": "Couldn't load your settings. Try again.",
     "retry": "Try again",
+    "privacySection": "Privacy and data",
+    "deleteAccount": "Delete account",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "close": "Close",
+    "signOutConfirm": {
+      "title": "Sign out of Menty?",
+      "confirm": "Sign out"
+    },
+    "deleteConfirm": {
+      "title": "Delete your account?",
+      "body": "Your plan, saves and history are deleted for good. This can't be undone.",
+      "confirm": "Delete",
+      "error": "Couldn't delete your account. Try again."
+    },
     "hardest": {
       "morning": "Mornings",
       "daytime": "Days",

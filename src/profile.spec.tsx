@@ -29,6 +29,7 @@ const Providers = ({ children }: { children: ReactNode }) => (
 const settle = () => act(() => jest.advanceTimersByTimeAsync(100));
 
 let isAnonymous: boolean;
+let displayName: string | null;
 
 const source = (key: string, enabled: boolean) => ({
   key,
@@ -54,8 +55,16 @@ beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   request.mockReset();
   isAnonymous = false;
+  displayName = 'John Poppins';
   request.mockImplementation(async (url: string) => {
-    if (url === '/me') return { isAnonymous };
+    if (url === '/me') {
+      return {
+        isAnonymous,
+        displayName,
+        email: isAnonymous ? null : 'mary@example.com',
+        createdAt: '2026-10-15T12:00:00.000Z',
+      };
+    }
     if (url === '/auth/apple') {
       isAnonymous = false;
       return { accessToken: 'a', refreshToken: 'r', switched: false, user: {} };
@@ -99,6 +108,29 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
     await settle();
     expect(screen).toHavePathname('/settings');
+  });
+
+  it('shows the name and the month a signed-in user joined', async () => {
+    await open();
+    expect(screen.getByText('John Poppins')).toBeTruthy();
+    expect(screen.getByText('Member since October 2026')).toBeTruthy();
+    expect(screen.getByText('J')).toBeTruthy();
+    expect(screen.queryByText('mary@example.com')).toBeNull();
+  });
+
+  it('shows the email of a user without a name', async () => {
+    displayName = null;
+    await open();
+    expect(screen.getByText('mary@example.com')).toBeTruthy();
+    expect(screen.getByText('Member since October 2026')).toBeTruthy();
+  });
+
+  it('shows neither line to an anonymous user', async () => {
+    isAnonymous = true;
+    displayName = null;
+    await open();
+    expect(screen.queryByText(/Member since/)).toBeNull();
+    expect(screen.queryByText('mary@example.com')).toBeNull();
   });
 
   it('offers no sign-in to a signed-in user', async () => {

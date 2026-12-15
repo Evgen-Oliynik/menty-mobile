@@ -1,6 +1,7 @@
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,15 +15,24 @@ import {
   View,
 } from 'react-native';
 
-import { useSettingsControllerGet } from '../api/generated/endpoints';
+import {
+  meControllerDelete,
+  useSettingsControllerGet,
+} from '../api/generated/endpoints';
+import { signOut, startOver } from '../auth/start-over';
+import { useMe } from '../auth/use-me';
+import { usePlayer } from '../player/player';
 import { useSaveSettings } from '../shell/use-save-settings';
 import { theme } from '../theme/tokens';
 import { Button } from '../ui/button';
+import { ConfirmSheet } from '../ui/confirm-sheet';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ClockIcon,
   HeadphonesIcon,
+  LogOutIcon,
+  TrashIcon,
 } from '../ui/icons';
 import { Screen } from '../ui/screen';
 
@@ -53,23 +63,30 @@ function Row({
   label,
   value,
   onPress,
+  danger = false,
+  chevron = true,
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
+  value?: string;
   onPress: () => void;
+  danger?: boolean;
+  /** Off for a row that opens nothing. */
+  chevron?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${value}`}
+      accessibilityLabel={value ? `${label}, ${value}` : label}
       onPress={onPress}
       style={styles.row}
     >
       {icon}
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-      <ChevronRightIcon color={theme.color.icon.primary} size={18} />
+      <Text style={[styles.rowLabel, danger && styles.rowDanger]}>{label}</Text>
+      {value && <Text style={styles.rowValue}>{value}</Text>}
+      {chevron && (
+        <ChevronRightIcon color={theme.color.icon.primary} size={18} />
+      )}
     </Pressable>
   );
 }
@@ -81,6 +98,30 @@ export default function Settings() {
   const { save, failed } = useSaveSettings();
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState<Date>();
+  const queryClient = useQueryClient();
+  const { reset: resetPlayer } = usePlayer();
+  const signedIn = useMe().data?.isAnonymous === false;
+  const [asking, setAsking] = useState<'signOut' | 'delete'>();
+  const [leaving, setLeaving] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+
+  const confirmSignOut = () => {
+    setLeaving(true);
+    void signOut(queryClient, resetPlayer);
+  };
+
+  const confirmDelete = async () => {
+    setLeaving(true);
+    try {
+      await meControllerDelete();
+    } catch {
+      setLeaving(false);
+      setAsking(undefined);
+      setDeleteFailed(true);
+      return;
+    }
+    await startOver(queryClient, resetPlayer);
+  };
 
   const answersSummary = () => {
     const { goal, hardest, format } = data!.answersSummary;
@@ -218,6 +259,34 @@ export default function Settings() {
               {t('settings.saveError')}
             </Text>
           )}
+
+          <Text style={styles.section}>{t('settings.privacySection')}</Text>
+          <View style={styles.card}>
+            <Row
+              danger
+              icon={<TrashIcon color={theme.color.text.danger} size={20} />}
+              label={t('settings.deleteAccount')}
+              onPress={() => {
+                setDeleteFailed(false);
+                setAsking('delete');
+              }}
+            />
+          </View>
+          {deleteFailed && (
+            <Text accessibilityRole="alert" style={styles.explanation}>
+              {t('settings.deleteConfirm.error')}
+            </Text>
+          )}
+          {signedIn && (
+            <View style={styles.card}>
+              <Row
+                chevron={false}
+                icon={<LogOutIcon color={theme.color.icon.primary} size={20} />}
+                label={t('settings.signOut')}
+                onPress={() => setAsking('signOut')}
+              />
+            </View>
+          )}
         </ScrollView>
       ) : (
         <View style={styles.waiting}>
@@ -236,6 +305,30 @@ export default function Settings() {
             <ActivityIndicator color={theme.color.action.primary} />
           )}
         </View>
+      )}
+      {asking === 'signOut' && (
+        <ConfirmSheet
+          title={t('settings.signOutConfirm.title')}
+          confirmLabel={t('settings.signOutConfirm.confirm')}
+          cancelLabel={t('settings.cancel')}
+          closeLabel={t('settings.close')}
+          busy={leaving}
+          onConfirm={confirmSignOut}
+          onCancel={() => setAsking(undefined)}
+        />
+      )}
+      {asking === 'delete' && (
+        <ConfirmSheet
+          danger
+          title={t('settings.deleteConfirm.title')}
+          body={t('settings.deleteConfirm.body')}
+          confirmLabel={t('settings.deleteConfirm.confirm')}
+          cancelLabel={t('settings.cancel')}
+          closeLabel={t('settings.close')}
+          busy={leaving}
+          onConfirm={() => void confirmDelete()}
+          onCancel={() => setAsking(undefined)}
+        />
       )}
     </Screen>
   );
@@ -295,6 +388,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     color: theme.color.text.primary,
   },
+  rowDanger: { color: theme.color.text.danger },
   rowValue: {
     ...theme.type.bodyM,
     flexShrink: 1,

@@ -54,6 +54,7 @@ export const theme = {
       onInverse: '#0B0B10',
       onGlow: '#FFFFFF',
       onGlowSecondary: '#FFFFFFC7',
+      danger: '#F2574A',
     },
     icon: { active: brand, primary, secondary, onBrand },
     glass: { fillStrong: '#FFFFFF24' },

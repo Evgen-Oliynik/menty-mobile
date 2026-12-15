@@ -8,8 +8,9 @@ import {
   useSourcesControllerList,
 } from '../api/generated/endpoints';
 import { SignInSheet } from '../auth/sign-in-sheet';
-import { useMe } from '../auth/use-me';
+import { nameOf, useMe } from '../auth/use-me';
 import { Avatar } from '../shell/avatar';
+import { formatMonthYear } from '../shell/feed-date';
 import { ScreenHeader } from '../shell/screen-header';
 import { theme } from '../theme/tokens';
 import { ChevronRightIcon } from '../ui/icons';
@@ -44,15 +45,27 @@ export default function Profile() {
   const { data } = useSourcesControllerList();
   const library = useLibraryControllerList().data?.items.length;
   const on = data?.sources.filter((source) => source.enabled).length;
-  const isAnonymous = useMe().data?.isAnonymous;
+  const me = useMe().data;
+  const isAnonymous = me?.isAnonymous;
+  const name = nameOf(me);
   const [signingIn, setSigningIn] = useState(false);
   const close = () => setSigningIn(false);
 
   return (
     <Screen>
       <ScreenHeader title={t('profile.title')} />
-      <View style={styles.avatar}>
-        <Avatar size={96} />
+      <View style={styles.who}>
+        <Avatar size={64} />
+        {me && !isAnonymous && (
+          <View style={styles.lines}>
+            {name && <Text style={styles.name}>{name}</Text>}
+            <Text style={styles.since}>
+              {t('profile.memberSince', {
+                date: formatMonthYear(me.createdAt),
+              })}
+            </Text>
+          </View>
+        )}
       </View>
       <View style={styles.card}>
         {isAnonymous && (
@@ -85,7 +98,15 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  avatar: { alignItems: 'flex-start', paddingVertical: theme.space.md },
+  who: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.md,
+    paddingVertical: theme.space.md,
+  },
+  lines: { flex: 1, gap: theme.space['2xs'] },
+  name: { ...theme.type.voiceS, color: theme.color.text.primary },
+  since: { ...theme.type.bodyS, color: theme.color.text.secondary },
   card: {
     paddingHorizontal: theme.space.md,
     borderRadius: theme.radius.card,

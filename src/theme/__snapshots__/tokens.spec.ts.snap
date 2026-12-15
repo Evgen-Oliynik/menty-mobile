@@ -37,6 +37,7 @@ exports[`theme keeps the token values 1`] = `
     },
     "text": {
       "brand": "#C8C3EC",
+      "danger": "#F2574A",
       "onBrand": "#1A1830",
       "onGlow": "#FFFFFF",
       "onGlowSecondary": "#FFFFFFC7",

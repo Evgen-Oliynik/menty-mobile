@@ -52,6 +52,8 @@ type Actions = {
   /** By `SKIP_SEC`, forwards or back. */
   skip: (direction: 1 | -1) => void;
   stop: () => void;
+  /** Drops the item without saving: it belonged to another user. */
+  reset: () => void;
 };
 
 /** One item from the request for it until another takes its place. */
@@ -324,8 +326,8 @@ function createController(
     clear();
   };
 
-  const actions: Actions = { play, pause, resume, seek, skip, stop };
-  return { actions, sync, reset };
+  const actions: Actions = { play, pause, resume, seek, skip, stop, reset };
+  return { actions, sync };
 }
 
 const PlayerContext = createContext<(State & Actions) | null>(null);
@@ -356,7 +358,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       'playbackStatusUpdate',
       controller.sync,
     );
-    const unsubscribe = onSessionReplaced(controller.reset);
+    const unsubscribe = onSessionReplaced(controller.actions.reset);
     return () => {
       subscription.remove();
       unsubscribe();

@@ -12,6 +12,12 @@ import FeedTab from '../app/(tabs)/feed';
 import { i18n } from '../i18n';
 import { PlayerProvider } from '../player/player';
 
+// The header avatar asks who this is; these specs count requests.
+jest.mock('../auth/use-me', () => ({
+  ...jest.requireActual('../auth/use-me'),
+  useMe: () => ({ data: undefined }),
+}));
+
 jest.mock('../api/http', () => ({
   ...jest.requireActual('../api/http'),
   http: jest.fn(),

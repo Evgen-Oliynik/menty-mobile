@@ -6,7 +6,7 @@ import { theme } from '../theme/tokens';
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'inverse' | 'text' | 'link';
+  variant?: 'primary' | 'secondary' | 'inverse' | 'danger' | 'text' | 'link';
   disabled?: boolean;
   /** Work in progress: a spinner replaces the label and a press does nothing. */
   busy?: boolean;
@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: theme.color.action.primary },
   secondary: { backgroundColor: theme.color.action.secondary },
   inverse: { backgroundColor: theme.color.text.primary },
+  danger: { backgroundColor: theme.color.action.secondary },
   text: {},
   link: {},
   disabled: { opacity: 0.4 },
@@ -68,6 +69,7 @@ const labelStyles = StyleSheet.create({
   primary: { color: theme.color.text.onBrand },
   secondary: { color: theme.color.text.primary },
   inverse: { color: theme.color.text.onInverse },
+  danger: { color: theme.color.text.danger },
   text: { color: theme.color.text.primary },
   link: { color: theme.color.text.secondary },
 });

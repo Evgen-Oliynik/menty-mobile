@@ -27,6 +27,14 @@ export function formatPublishedDate(instant: string): string {
   );
 }
 
+/** "October 2026": the month of `instant` on the device. */
+export function formatMonthYear(instant: string): string {
+  return new Date(instant).toLocaleDateString(
+    getLocales()[0]?.languageTag ?? 'en',
+    { month: 'long', year: 'numeric' },
+  );
+}
+
 /** The device's date at `time`, as `YYYY-MM-DD`. */
 export function localDay(time: number): string {
   const date = new Date(time);

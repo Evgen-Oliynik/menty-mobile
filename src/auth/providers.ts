@@ -6,10 +6,12 @@ import { loadGoogleSignin } from './load-google-signin';
 export const appleAvailable = async (): Promise<boolean> =>
   Platform.OS === 'ios' && (await AppleAuthentication.isAvailableAsync());
 
+// Android needs no client ID of its own: Google matches the app by its
+// package name and signing key.
 export const googleConfigured = (): boolean =>
   Boolean(
     process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID &&
-    process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+    (Platform.OS !== 'ios' || process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID),
   );
 
 let googleReady = false;

@@ -44,9 +44,18 @@ describe('googleConfigured', () => {
   it.each([
     'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID',
     'EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID',
-  ])('needs %s', (name) => {
+  ])('needs %s on iOS', (name) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
     expect(googleConfigured()).toBe(true);
     delete process.env[name];
+    expect(googleConfigured()).toBe(false);
+  });
+
+  it('needs only the web client ID on Android', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    delete process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+    expect(googleConfigured()).toBe(true);
+    delete process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
     expect(googleConfigured()).toBe(false);
   });
 });

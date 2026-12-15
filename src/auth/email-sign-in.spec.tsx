@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -166,6 +166,38 @@ describe('the email step', () => {
       textContentType: 'oneTimeCode',
       autoComplete: 'one-time-code',
     });
+  });
+
+  it('cannot be left while the code is being sent', async () => {
+    const view = await open();
+    await press('Continue with email');
+    await type('Email', 'ada@example.com');
+    let resolve: (value: unknown) => void = () => {};
+    request.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+    await press('Send code');
+
+    expect(button('Back')).toBeDisabled();
+    await press('Back');
+    // The swipe and the hardware Back both go back through the router.
+    await act(async () => router.back());
+    await advance(100);
+    expect(view.getPathname()).toBe('/auth/email');
+
+    await act(async () => resolve(undefined));
+    await advance(100);
+    expect(view.getPathname()).toBe('/auth/code');
+  });
+
+  it('can be left again after a failed request', async () => {
+    const view = await open();
+    await press('Continue with email');
+    await type('Email', 'ada@example.com');
+    request.mockRejectedValueOnce(new TypeError('offline'));
+    await press('Send code');
+
+    expect(button('Back')).toBeEnabled();
+    await press('Back');
+    expect(view.getPathname()).toBe('/profile');
   });
 
   it.each([

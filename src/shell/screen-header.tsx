@@ -6,7 +6,13 @@ import { theme } from '../theme/tokens';
 import { ChevronLeftIcon } from '../ui/icons';
 
 /** Back, and a centred title when there is one. */
-export function ScreenHeader({ title }: { title?: string }) {
+export function ScreenHeader({
+  title,
+  backDisabled = false,
+}: {
+  title?: string;
+  backDisabled?: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   return (
@@ -14,9 +20,11 @@ export function ScreenHeader({ title }: { title?: string }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('settings.back')}
+        accessibilityState={{ disabled: backDisabled }}
+        disabled={backDisabled}
         hitSlop={theme.space.xs}
         onPress={() => router.back()}
-        style={styles.back}
+        style={[styles.back, backDisabled && styles.backOff]}
       >
         <ChevronLeftIcon color={theme.color.icon.primary} size={20} />
       </Pressable>
@@ -47,5 +55,6 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
     backgroundColor: theme.color.bg.surface,
   },
+  backOff: { opacity: 0.4 },
   title: { ...theme.type.headingM, color: theme.color.text.primary },
 });

@@ -15,6 +15,8 @@ type EmailLayoutProps = {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  /** Greys out the header Back. */
+  backDisabled?: boolean;
   /** Stays at the bottom, above the keyboard. */
   footer: ReactNode;
 };
@@ -24,12 +26,13 @@ export function EmailLayout({
   title,
   subtitle,
   children,
+  backDisabled,
   footer,
 }: EmailLayoutProps) {
   return (
     <Screen>
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-        <ScreenHeader />
+        <ScreenHeader backDisabled={backDisabled} />
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"

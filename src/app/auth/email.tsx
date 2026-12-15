@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput } from 'react-native';
@@ -20,6 +20,8 @@ export default function EmailStep() {
   const [error, setError] = useState<string | null>(null);
   const email = text.trim();
   const valid = LOOKS_LIKE_EMAIL.test(email);
+  // Swipe-back and hardware Back too: no leaving while the code is on its way.
+  usePreventRemove(sending);
 
   const send = async () => {
     if (!valid || sending) return;
@@ -51,6 +53,7 @@ export default function EmailStep() {
   return (
     <EmailLayout
       title={t('signIn.emailStep.title')}
+      backDisabled={sending}
       footer={
         <Button
           label={t('signIn.emailStep.send')}

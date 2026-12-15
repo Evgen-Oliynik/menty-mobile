@@ -20,9 +20,11 @@ export function LockedScreen({ name }: { name: 'Calm' | 'Pulse' | 'Talk' }) {
     <Screen edges={['top']}>
       <View style={styles.body}>
         <LockIcon color={theme.color.icon.secondary} size={32} />
-        <Text accessibilityRole="header" style={styles.title}>
-          {t(isAnonymous === false ? 'locked.soon' : 'locked.title', { name })}
-        </Text>
+        {isAnonymous !== undefined && (
+          <Text accessibilityRole="header" style={styles.title}>
+            {t(isAnonymous ? 'locked.title' : 'locked.soon', { name })}
+          </Text>
+        )}
       </View>
       {isAnonymous && (
         <View style={styles.actions}>

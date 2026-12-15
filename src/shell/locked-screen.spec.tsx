@@ -62,6 +62,23 @@ describe('a locked tab', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('shows only the lock while /me is pending', async () => {
+    request.mockImplementation(() => new Promise(() => {}));
+    await open();
+    expect(screen.queryByRole('header')).toBeNull();
+    expect(screen.queryByText(/Calm/)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows only the lock when /me failed with nothing cached', async () => {
+    request.mockRejectedValue(new Error('offline'));
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await open();
+    expect(screen.queryByRole('header')).toBeNull();
+    expect(screen.queryByText(/Calm/)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
   it('offers an anonymous user an account', async () => {
     await open();
     expect(
